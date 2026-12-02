@@ -1,8 +1,10 @@
 ---
 title: Projet exemple C
 tagline: À remplacer par un vrai projet du collectif
-x: 55
-y: 82
+positions:
+  - { label: live ambient, x: 38, y: 84 }
+  - { label: set club, x: 72, y: 58 }
+zone: true
 links:
   - { label: Bandcamp, url: "https://bandcamp.com/" }
   - { label: Instagram, url: "https://www.instagram.com/" }

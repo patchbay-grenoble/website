@@ -337,9 +337,41 @@ button.bouton {
   rotate: 2deg;
 }
 
+/* Points d'un même projet regroupés sans boîte : ils restent positionnés par rapport à .plan */
+.projet-carte {
+  display: contents;
+}
+
+.defs-carte {
+  position: absolute;
+}
+
+/* Zone d'un projet : trait épais aux bouts et angles ronds, sous les points, sans capter les clics */
+.zone-carte {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.zone {
+  fill: var(--rose);
+  stroke: var(--rose);
+  stroke-width: 2.75rem;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.16;
+  filter: url(#zone-papier);
+  transition: opacity 0.2s;
+}
+
 /* Point de taille nulle placé sur les coordonnées ; marge de 4 % pour garder les bords cliquables */
 .point {
   position: absolute;
+  z-index: 1;
   left: calc(var(--px) * 1%);
   bottom: calc(var(--py) * 1%);
 }
@@ -372,6 +404,16 @@ button.bouton {
   --trou: var(--rose);
   transform: scale(1.3);
   box-shadow: 0 0 0 3px var(--rose);
+}
+
+/* Les points d'un même projet s'allument ensemble, sa zone se renforce */
+.projet-carte:has(.jack:hover, .jack:focus-visible, :popover-open) .jack {
+  --trou: var(--rose);
+  box-shadow: 0 0 0 3px var(--rose);
+}
+
+.projet-carte:has(.jack:hover, .jack:focus-visible, :popover-open) .zone {
+  opacity: 0.3;
 }
 
 /* Ondes de signal autour de la prise survolée */
@@ -525,6 +567,13 @@ button.bouton {
   margin: 0 1.6rem 0.4rem 0;
   font: italic 400 1.7rem/1.05 var(--titre);
   rotate: -1deg;
+}
+
+.pop .pop-label {
+  margin: -0.2rem 0 0.5rem;
+  color: var(--rose-texte);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .pop .ligne {

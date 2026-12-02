@@ -54,8 +54,15 @@ test('présentation : 50 à 250 mots, barre d’outils minimale, pas de mode bru
   expect(corps.modes).toEqual(['rich_text']);
 });
 
-test('axes : champ curseur 0-100, script du curseur chargé après Sveltia', async () => {
-  for (const nom of ['x', 'y']) expect(champ(nom)).toMatchObject({ widget: 'curseur', min: 0, max: 100, step: 1, default: 50 });
+test('positions : liste d’au moins un point (libellé facultatif, curseurs 0-100), case zone, script du curseur chargé après Sveltia', async () => {
+  const positions = champ('positions');
+  expect(positions).toMatchObject({ widget: 'list', min: 1, default: [{ x: 50, y: 50 }] });
+  const sous = (nom: string) => positions.fields.find((f: any) => f.name === nom);
+  expect(sous('label')).toMatchObject({ widget: 'string', required: false });
+  for (const nom of ['x', 'y']) expect(sous(nom)).toMatchObject({ widget: 'curseur', min: 0, max: 100, step: 1, default: 50 });
+  expect(champ('x')).toBeUndefined();
+  expect(champ('y')).toBeUndefined();
+  expect(champ('zone')).toMatchObject({ widget: 'boolean', default: false });
   const page = await Bun.file(`${racine}public/admin/index.html`).text();
   expect(page.indexOf('/admin/curseur.js')).toBeGreaterThan(page.indexOf('sveltia-cms.js'));
 });

@@ -1,8 +1,9 @@
 ---
 title: Projet exemple A
 tagline: À remplacer par un vrai projet du collectif
-x: 18
-'y': 62
+positions:
+  - x: 18
+    'y': 62
 links:
   - label: SoundCloud
     url: https://soundcloud.com/

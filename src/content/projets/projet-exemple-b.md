@@ -1,8 +1,8 @@
 ---
 title: Projet exemple B
 tagline: À remplacer par un vrai projet du collectif
-x: 82
-y: 30
+positions:
+  - { x: 82, y: 30 }
 links:
   - { label: Instagram, url: "https://www.instagram.com/" }
   - { label: SoundCloud, url: "https://soundcloud.com/" }

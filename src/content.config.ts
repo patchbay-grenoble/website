@@ -6,9 +6,12 @@ const projets = defineCollection({
   schema: z.object({
     title: z.string(),
     tagline: z.string().optional(),
-    // Position sur la carte : x = expérimental (0) vers dansant (100), y = sombre (0) vers chill (100)
-    x: z.number().min(0).max(100).default(50),
-    y: z.number().min(0).max(100).default(50),
+    // Une ou plusieurs places sur la carte : x = expérimental (0) vers dansant (100), y = dark (0) vers chill (100)
+    positions: z
+      .array(z.object({ label: z.string().optional(), x: z.number().min(0).max(100), y: z.number().min(0).max(100) }))
+      .min(1),
+    // Relie les positions du projet par une zone sur la carte
+    zone: z.boolean().default(false),
     links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
     // Profils ou flux à suivre automatiquement (YouTube, SoundCloud, Mixcloud, Mastodon, blog…)
     flux: z.array(z.object({ url: z.string() })).default([]),

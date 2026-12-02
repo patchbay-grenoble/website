@@ -20,8 +20,18 @@ collections:
     fields:
       - { label: Nom, name: title, widget: string }
       - { label: Phrase de présentation, name: tagline, widget: string, required: false }
-      - { label: "Expérimental → dansant", name: x, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = expérimental, 100 = dansant" }
-      - { label: "Dark → chill", name: y, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = dark, 100 = chill" }
+      - label: Positions sur la carte
+        name: positions
+        widget: list
+        min: 1
+        default: [{ x: 50, y: 50 }]
+        summary: "{{fields.label}} ({{fields.x}}, {{fields.y}})"
+        hint: "Un point par facette du projet (par exemple un live ambient et un set club). Le libellé apparaît au survol du point."
+        fields:
+          - { label: Libellé, name: label, widget: string, required: false }
+          - { label: "Expérimental → dansant", name: x, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = expérimental, 100 = dansant" }
+          - { label: "Dark → chill", name: y, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = dark, 100 = chill" }
+      - { label: Afficher une zone, name: zone, widget: boolean, default: false, hint: "Relie les points du projet par une zone colorée sur la carte (utile à partir de deux points)." }
       - label: Liens
         name: links
         widget: list
