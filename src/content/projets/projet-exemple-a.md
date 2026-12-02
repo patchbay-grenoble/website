@@ -1,7 +1,6 @@
 ---
 title: Projet exemple A
 tagline: À remplacer par un vrai projet du collectif
-image: ''
 x: 18
 'y': 62
 links:

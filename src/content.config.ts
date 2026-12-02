@@ -6,7 +6,6 @@ const projets = defineCollection({
   schema: z.object({
     title: z.string(),
     tagline: z.string().optional(),
-    image: z.string().optional(),
     // Position sur la carte : x = expérimental (0) vers dansant (100), y = sombre (0) vers chill (100)
     x: z.number().min(0).max(100).default(50),
     y: z.number().min(0).max(100).default(50),

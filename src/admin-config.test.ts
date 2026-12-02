@@ -31,3 +31,49 @@ test('config Sveltia : dossiers et fichiers des collections existent', () => {
     for (const f of c.files ?? []) expect(existsSync(racine + f.file), f.file).toBe(true);
   }
 });
+
+const champsProjet = config.collections.find((c: any) => c.name === 'projets').fields as any[];
+const champ = (nom: string) => champsProjet.find((f) => f.name === nom);
+
+test('formulaire projet : plus de champ image', () => {
+  expect(champ('image')).toBeUndefined();
+});
+
+test('présentation : 50 à 250 mots, barre d’outils minimale, pas de mode brut ni de composants', () => {
+  const corps = champ('body');
+  const [motif] = corps.pattern;
+  const re = new RegExp(motif);
+  const mots = (n: number) => Array.from({ length: n }, (_, i) => `mot${i}`).join(' ');
+  expect(re.test(mots(49))).toBe(false);
+  expect(re.test(mots(50))).toBe(true);
+  expect(re.test(`${mots(30)}\n\n- ${mots(30)}\n`)).toBe(true);
+  expect(re.test(mots(250))).toBe(true);
+  expect(re.test(mots(251))).toBe(false);
+  expect(corps.buttons).toEqual(['bold', 'italic', 'link', 'bulleted-list', 'numbered-list']);
+  expect(corps.editor_components).toEqual([]);
+  expect(corps.modes).toEqual(['rich_text']);
+});
+
+test('axes : champ curseur 0-100, script du curseur chargé après Sveltia', async () => {
+  for (const nom of ['x', 'y']) expect(champ(nom)).toMatchObject({ widget: 'curseur', min: 0, max: 100, step: 1, default: 50 });
+  const page = await Bun.file(`${racine}public/admin/index.html`).text();
+  expect(page.indexOf('/admin/curseur.js')).toBeGreaterThan(page.indexOf('sveltia-cms.js'));
+});
+
+test('curseur : affiche la valeur, renvoie un entier, retombe sur la valeur par défaut', async () => {
+  let composant: any;
+  const g = globalThis as any;
+  g.CMS = { registerFieldType: (nom: string, c: any) => { if (nom === 'curseur') composant = c; } };
+  g.createClass = (spec: any) => spec;
+  g.h = (type: string, props: any, ...enfants: any[]) => ({ type, props, enfants });
+  await import(`${racine}public/admin/curseur.js`);
+  const champ = { get: (k: string, d: any) => ({ min: 0, max: 100, step: 1, default: 50 } as any)[k] ?? d };
+  const recus: number[] = [];
+  const rendu = (value: any) => composant.render.call({ props: { field: champ, value, onChange: (v: number) => recus.push(v), forID: 'x' } });
+  const [curseur, sortie] = rendu(undefined).enfants;
+  expect(curseur.props).toMatchObject({ id: 'x', type: 'range', min: 0, max: 100, step: 1, value: 50 });
+  expect(sortie.enfants).toEqual([50]);
+  curseur.props.onChange({ target: { value: '72' } });
+  expect(recus).toEqual([72]);
+  expect(rendu(18).enfants[0].props.value).toBe(18);
+});

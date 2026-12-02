@@ -20,9 +20,8 @@ collections:
     fields:
       - { label: Nom, name: title, widget: string }
       - { label: Phrase de présentation, name: tagline, widget: string, required: false }
-      - { label: Image, name: image, widget: image, required: false }
-      - { label: "Expérimental → dansant (0-100)", name: x, widget: number, value_type: int, min: 0, max: 100, default: 50 }
-      - { label: "Sombre → chill (0-100)", name: y, widget: number, value_type: int, min: 0, max: 100, default: 50 }
+      - { label: "Expérimental → dansant", name: x, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = expérimental, 100 = dansant" }
+      - { label: "Dark → chill", name: y, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = dark, 100 = chill" }
       - label: Liens
         name: links
         widget: list
@@ -37,7 +36,15 @@ collections:
         hint: "Adresse d’un profil ou d’un flux, une par ligne : chaîne YouTube, SoundCloud, Bandcamp (adresse en `.bandcamp.com`), Mixcloud, Mastodon, ou n’importe quel flux RSS ou Atom (blog, podcast…). Instagram et Facebook ne sont pas pris en charge."
         fields:
           - { label: URL, name: url, widget: string }
-      - { label: Présentation, name: body, widget: markdown }
+      - label: Présentation
+        name: body
+        widget: markdown
+        hint: "De 50 à 250 mots. Gras, italique, liens et listes uniquement, pour que toutes les fiches se ressemblent."
+        # Nombre de mots approché : un tiret de liste compte comme un mot
+        pattern: ['^\s*(?:\S+\s+){49,249}\S+\s*$', "Entre 50 et 250 mots"]
+        buttons: [bold, italic, link, bulleted-list, numbered-list]
+        editor_components: []
+        modes: [rich_text]
 
   - name: evenements
     label: Agenda

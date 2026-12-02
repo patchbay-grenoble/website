@@ -645,11 +645,6 @@ button.bouton {
   max-width: 62ch;
 }
 
-.projet img {
-  border: 2.5px solid var(--texte);
-  border-radius: 2% 1% 2.5% 1.5% / 1.5% 2.5% 1% 2%;
-}
-
 .bas {
   display: flex;
   justify-content: space-between;
