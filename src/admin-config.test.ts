@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
+import { TYPES_PROFIL } from './lib/types-profil';
 
 // Une erreur ici casse /admin sans casser le build : Astro ne lit jamais ce fichier.
 const racine = new URL('../', import.meta.url).pathname;
@@ -83,4 +84,21 @@ test('curseur : affiche la valeur, renvoie un entier, retombe sur la valeur par 
   curseur.props.onChange({ target: { value: '72' } });
   expect(recus).toEqual([72]);
   expect(rendu(18).enfants[0].props.value).toBe(18);
+});
+
+test('profils : collection avec types multiples et présentation bornée comme les projets ; membres choisis dans le projet', () => {
+  const profils = config.collections.find((c: any) => c.name === 'profils');
+  expect(profils).toMatchObject({ folder: 'src/content/profils', create: true });
+  const f = (nom: string) => profils.fields.find((x: any) => x.name === nom);
+  expect(f('title')).toMatchObject({ widget: 'string' });
+  expect(f('types')).toMatchObject({
+    widget: 'select',
+    multiple: true,
+    min: 1,
+    // Même liste que le schéma de contenu, sinon un type choisi dans le CMS ferait échouer le build
+    options: [...TYPES_PROFIL],
+  });
+  const { pattern, buttons, editor_components, modes } = champ('body');
+  expect(f('body')).toMatchObject({ widget: 'markdown', pattern, buttons, editor_components, modes });
+  expect(champ('membres')).toMatchObject({ widget: 'relation', collection: 'profils', multiple: true, required: false, value_field: '{{slug}}' });
 });

@@ -742,3 +742,25 @@ button.bouton {
 .modale h2 {
   margin-right: 2rem;
 }
+
+/* Types d'un profil (et plus tard tags des projets) : pastilles, même allure que les liens de la fiche */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.badges li {
+  padding: 0.05rem 0.7rem;
+  border: 2px solid var(--texte);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.membres {
+  font-weight: 700;
+}

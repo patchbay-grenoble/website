@@ -52,3 +52,16 @@ test('carte : un bouton et une fiche par position, ids uniques, zone seulement s
   expect(new Set(ids).size).toBe(ids.length);
   expect(accueil.match(/<path class="zone"/g)?.length ?? 0).toBe(projets.filter((p) => p.data.zone).length);
 });
+
+test('profils : une page par profil listant exactement ses projets ; membres liés dans les fiches projet', async () => {
+  const ids = readdirSync(`${racine}src/content/profils`).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+  expect(ids.length).toBeGreaterThan(0);
+  for (const id of ids) {
+    const page = await lire(`${dist}/profils/${id}/index.html`);
+    expect(page, id).toContain('<h1>');
+    const attendus = projets.filter((p) => (p.data.membres ?? []).includes(id)).map((p) => p.slug).sort();
+    const listes = [...page.matchAll(/href="\/projets\/([^/"]+)\/"/g)].map((m) => m[1]).sort();
+    expect(listes, id).toEqual(attendus);
+  }
+  for (const p of projets) for (const m of p.data.membres ?? []) expect(accueil, `${p.slug} -> ${m}`).toContain(`href="/profils/${m}/"`);
+});

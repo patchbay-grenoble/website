@@ -9,6 +9,8 @@ links:
     url: https://soundcloud.com/
   - label: Bandcamp
     url: https://bandcamp.com/
+membres:
+  - profil-exemple-1
 flux: []
 ---
 

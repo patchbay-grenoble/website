@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { TYPES_PROFIL } from './lib/types-profil';
 
 const projets = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projets' }),
@@ -13,8 +14,20 @@ const projets = defineCollection({
     // Relie les positions du projet par une zone sur la carte
     zone: z.boolean().default(false),
     links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+    // Identifiants (noms de fichier) des profils membres du projet ; un profil disparu est ignoré (voir lib/profils.ts)
+    membres: z.array(z.string()).default([]),
     // Profils ou flux à suivre automatiquement (YouTube, SoundCloud, Mixcloud, Mastodon, blog…)
     flux: z.array(z.object({ url: z.string() })).default([]),
+  }),
+});
+
+const profils = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/profils' }),
+  schema: z.object({
+    title: z.string(),
+    types: z.array(z.enum(TYPES_PROFIL)).min(1),
+    tagline: z.string().optional(),
+    links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
   }),
 });
 
@@ -31,4 +44,4 @@ const evenements = defineCollection({
   }),
 });
 
-export const collections = { projets, evenements };
+export const collections = { projets, profils, evenements };

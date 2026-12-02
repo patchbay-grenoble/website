@@ -9,6 +9,7 @@ links:
   - { label: Bandcamp, url: "https://bandcamp.com/" }
   - { label: Instagram, url: "https://www.instagram.com/" }
   - { label: SoundCloud, url: "https://soundcloud.com/" }
+membres: [profil-exemple-1, profil-exemple-2]
 flux: []
 ---
 Texte de présentation du projet.

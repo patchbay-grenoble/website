@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { projetsDe } from '../../lib/profils';
+
+export async function getStaticPaths() {
+  const profils = await getCollection('profils');
+  return profils.map((p) => ({ params: { slug: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { title, types, tagline, links } = p.data;
+// Projets dont ce profil est membre (le lien n'est saisi que dans le projet)
+const projets = projetsDe(p.id, await getCollection('projets')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'fr'));
+---
+<Base title={title} description={tagline}>
+  <article class="projet">
+    <h1>{title}</h1>
+    <ul class="badges">{types.map((t) => <li>{t}</li>)}</ul>
+    {tagline && <p class="chapo">{tagline}</p>}
+    <div class="corps" set:html={p.rendered?.html ?? ''} />
+    {links.length > 0 && (
+      <ul class="liens-projet">{links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
+    )}
+    {projets.length > 0 && (
+      <section>
+        <h2>Projets</h2>
+        <ul class="liens-projet">
+          {projets.map((j) => <li><a href={`/projets/${j.id}/`}>{j.data.title}</a>{j.data.tagline && <> : {j.data.tagline}</>}</li>)}
+        </ul>
+      </section>
+    )}
+    <p><a href="/#carte">← Retour à la carte</a></p>
+  </article>
+</Base>
