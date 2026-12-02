@@ -68,3 +68,28 @@ export function trouverFlux(html: string, base: string): string | null {
   }
   return null;
 }
+
+// SoundCloud n'annonce pas de flux sur la page de profil, mais en a un par compte, adressé par l'identifiant
+// numérique présent dans les balises meta : feeds.soundcloud.com/users/soundcloud:users:<id>/sounds.rss
+export const idSoundcloud = (html: string): string | null => html.match(/soundcloud:\/\/users:(\d+)/)?.[1] ?? null;
+
+// Bandcamp a supprimé ses flux : on lit la page /music (liens des sorties), puis chaque sortie (titre, date).
+// Sites sur domaine personnalisé non reconnus : seuls les hôtes *.bandcamp.com sont suivis.
+export const estBandcamp = (u: string): boolean => hote(u).endsWith('.bandcamp.com');
+
+export function sortiesBandcamp(html: string, base: string): string[] {
+  const vus = new Set<string>();
+  for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]*\/(?:album|track)\/[^"]*)"/gi)) {
+    try {
+      const u = new URL(decoder(href), base);
+      if (u.protocol === 'https:' && estBandcamp(u.href)) vus.add(u.origin + u.pathname);
+    } catch { continue; }
+  }
+  return [...vus];
+}
+
+export function sortieBandcamp(html: string, url: string): Brut | null {
+  const titre = texte(html.match(/<meta property="og:title" content="([^"]*)"/i)?.[1] ?? '');
+  const date = new Date(html.match(/"datePublished":"([^"]+)"/)?.[1] ?? '');
+  return titre && !Number.isNaN(date.valueOf()) ? { titre: titre.slice(0, 140), url, date } : null;
+}

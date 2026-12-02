@@ -34,6 +34,7 @@ collections:
         name: flux
         widget: list
         required: false
+        hint: "Adresse d’un profil ou d’un flux, une par ligne : chaîne YouTube, SoundCloud, Bandcamp (adresse en `.bandcamp.com`), Mixcloud, Mastodon, ou n’importe quel flux RSS ou Atom (blog, podcast…). Instagram et Facebook ne sont pas pris en charge."
         fields:
           - { label: URL, name: url, widget: string }
       - { label: Présentation, name: body, widget: markdown }

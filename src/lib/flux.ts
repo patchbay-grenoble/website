@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import site from '../data/site.json';
-import { cle, estFlux, hote, http, lireFlux, texte, trouverFlux } from './flux-parse';
+import { cle, estBandcamp, estFlux, hote, http, idSoundcloud, lireFlux, sortieBandcamp, sortiesBandcamp, texte, trouverFlux, type Brut } from './flux-parse';
 
 export type Publication = {
   titre: string;
@@ -52,11 +52,32 @@ async function depuisMixcloud(url: string): Promise<Publication[]> {
   }
 }
 
+async function depuisSoundcloud(url: string): Promise<Publication[]> {
+  const id = idSoundcloud((await lire(url, 'text/html')) ?? '');
+  return id ? depuisFlux(`https://feeds.soundcloud.com/users/soundcloud:users:${id}/sounds.rss`) : [];
+}
+
+// Sorties lues sur la page /music, dans l'ordre choisi par l'artiste (en général la plus récente d'abord) :
+// une requête par sortie, d'où la limite
+const SORTIES_BANDCAMP = 5;
+
+async function depuisBandcamp(url: string): Promise<Publication[]> {
+  const base = new URL('/music', url).href;
+  const liens = sortiesBandcamp((await lire(base, 'text/html')) ?? '', base).slice(0, SORTIES_BANDCAMP);
+  const sorties = await Promise.all(liens.map(async (l) => sortieBandcamp((await lire(l, 'text/html')) ?? '', l)));
+  return sorties.filter((s): s is Brut => s !== null).map((s) => ({ ...s, source: 'bandcamp.com' }));
+}
+
 function charger(url: string) {
   return memo(url, async () => {
     try {
       if (!http(url)) return [];
-      return hote(url).endsWith('mixcloud.com') ? await depuisMixcloud(url) : await depuisFlux(url);
+      const h = hote(url);
+      if (h.endsWith('mixcloud.com')) return await depuisMixcloud(url);
+      if (h === 'soundcloud.com' || h === 'm.soundcloud.com') return await depuisSoundcloud(url);
+      const flux = await depuisFlux(url);
+      // Une adresse *.bandcamp.com peut être un vrai flux (daily.bandcamp.com/feed) : la page /music en dernier recours
+      return flux.length === 0 && estBandcamp(url) ? await depuisBandcamp(url) : flux;
     } catch {
       return [];
     }
