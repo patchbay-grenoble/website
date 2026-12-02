@@ -2,7 +2,14 @@ name: CD
 
 on:
   push:
+    # Code: deployed by v* tags (path filters are not evaluated for tag pushes)
     tags: ['v*']
+    # Content: Sveltia CMS "Save and Publish" commits without [skip ci]; plain "Save" is skipped by GitHub
+    branches: [main]
+    paths:
+      - 'src/content/**'
+      - 'src/data/**'
+      - 'public/uploads/**'
   # Sveltia CMS "Publish Changes": deploys the latest commit on main
   repository_dispatch:
     types: [sveltia-cms-publish]
