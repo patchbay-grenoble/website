@@ -6,6 +6,7 @@ positions:
 links:
   - { label: Instagram, url: "https://www.instagram.com/" }
   - { label: SoundCloud, url: "https://soundcloud.com/" }
+tags: [techno]
 flux: []
 ---
 Texte de présentation du projet.

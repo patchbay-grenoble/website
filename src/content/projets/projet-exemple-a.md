@@ -11,6 +11,7 @@ links:
     url: https://bandcamp.com/
 membres:
   - profil-exemple-1
+tags: [experimental, ambient]
 flux: []
 ---
 

@@ -102,3 +102,11 @@ test('profils : collection avec types multiples et présentation bornée comme l
   expect(f('body')).toMatchObject({ widget: 'markdown', pattern, buttons, editor_components, modes });
   expect(champ('membres')).toMatchObject({ widget: 'relation', collection: 'profils', multiple: true, required: false, value_field: '{{slug}}' });
 });
+
+test('tags : collection de petits fichiers YAML, relation multiple sur les projets, slugs sans accents', () => {
+  const tags = config.collections.find((c: any) => c.name === 'tags');
+  expect(tags).toMatchObject({ folder: 'src/content/tags', create: true, format: 'yml', label_singular: 'Tag' });
+  expect(tags.fields.map((f: any) => f.name)).toEqual(['title']);
+  expect(champ('tags')).toMatchObject({ widget: 'relation', collection: 'tags', multiple: true, required: false, value_field: '{{slug}}' });
+  expect(config.slug).toMatchObject({ clean_accents: true });
+});

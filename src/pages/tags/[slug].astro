@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { projetsDuTag } from '../../lib/tags';
+
+export async function getStaticPaths() {
+  const tags = await getCollection('tags');
+  return tags.map((t) => ({ params: { slug: t.id }, props: { t } }));
+}
+const { t } = Astro.props;
+const projets = projetsDuTag(t.id, await getCollection('projets')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'fr'));
+---
+<Base title={`Tag : ${t.data.title}`} description={`Les projets du collectif Patchbay marqués « ${t.data.title} ».`}>
+  <article class="projet">
+    <h1>Tag : {t.data.title}</h1>
+    {projets.length > 0
+      ? <ul class="liens-projet">{projets.map((j) => <li><a href={`/projets/${j.id}/`}>{j.data.title}</a>{j.data.tagline && <> : {j.data.tagline}</>}</li>)}</ul>
+      : <p>Aucun projet pour l’instant.</p>}
+    <p><a href="/#carte">← Retour à la carte</a></p>
+  </article>
+</Base>

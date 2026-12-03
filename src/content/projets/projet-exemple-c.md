@@ -10,6 +10,7 @@ links:
   - { label: Instagram, url: "https://www.instagram.com/" }
   - { label: SoundCloud, url: "https://soundcloud.com/" }
 membres: [profil-exemple-1, profil-exemple-2]
+tags: [ambient, techno]
 flux: []
 ---
 Texte de présentation du projet.

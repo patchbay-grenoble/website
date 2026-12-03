@@ -16,6 +16,8 @@ const projets = defineCollection({
     links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
     // Identifiants (noms de fichier) des profils membres du projet ; un profil disparu est ignoré (voir lib/profils.ts)
     membres: z.array(z.string()).default([]),
+    // Identifiants des tags du projet (collection tags) ; un tag disparu est ignoré (voir lib/tags.ts)
+    tags: z.array(z.string()).default([]),
     // Profils ou flux à suivre automatiquement (YouTube, SoundCloud, Mixcloud, Mastodon, blog…)
     flux: z.array(z.object({ url: z.string() })).default([]),
   }),
@@ -31,6 +33,12 @@ const profils = defineCollection({
   }),
 });
 
+// Un petit fichier YAML par tag, créé depuis le projet dans le CMS (bouton « Ajouter un tag » du champ relation)
+const tags = defineCollection({
+  loader: glob({ pattern: '**/*.yml', base: './src/content/tags' }),
+  schema: z.object({ title: z.string() }),
+});
+
 const evenements = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/evenements' }),
   schema: z.object({
@@ -44,4 +52,4 @@ const evenements = defineCollection({
   }),
 });
 
-export const collections = { projets, profils, evenements };
+export const collections = { projets, profils, tags, evenements };

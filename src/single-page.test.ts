@@ -65,3 +65,16 @@ test('profils : une page par profil listant exactement ses projets ; membres liÃ
   }
   for (const p of projets) for (const m of p.data.membres ?? []) expect(accueil, `${p.slug} -> ${m}`).toContain(`href="/profils/${m}/"`);
 });
+
+test('tags : une page par tag listant exactement ses projets ; badges liÃ©s dans les fiches projet', async () => {
+  const ids = readdirSync(`${racine}src/content/tags`).filter((f) => f.endsWith('.yml')).map((f) => f.slice(0, -4));
+  expect(ids.length).toBeGreaterThan(0);
+  for (const id of ids) {
+    const page = await lire(`${dist}/tags/${id}/index.html`);
+    expect(page, id).toContain('<h1>');
+    const attendus = projets.filter((p) => (p.data.tags ?? []).includes(id)).map((p) => p.slug).sort();
+    const listes = [...page.matchAll(/href="\/projets\/([^/"]+)\/"/g)].map((m) => m[1]).sort();
+    expect(listes, id).toEqual(attendus);
+  }
+  for (const p of projets) for (const t of p.data.tags ?? []) expect(accueil, `${p.slug} -> ${t}`).toContain(`href="/tags/${t}/"`);
+});

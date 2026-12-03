@@ -9,6 +9,9 @@ backend:
   skip_ci: true
 
 locale: fr
+# Adresses sans accents pour les nouvelles entrées (« Électro » donne /tags/electro/)
+slug:
+  clean_accents: true
 media_folder: public/uploads
 public_folder: /uploads
 
@@ -32,6 +35,7 @@ collections:
           - { label: "Expérimental → dansant", name: x, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = expérimental, 100 = dansant" }
           - { label: "Dark → chill", name: y, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = dark, 100 = chill" }
       - { label: Membres, name: membres, widget: relation, collection: profils, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false, hint: "Profils des personnes qui font ce projet. Leur page listera ce projet." }
+      - { label: Tags, name: tags, widget: relation, collection: tags, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false, hint: "Tapez pour retrouver un tag existant, ou créez-en un avec le bouton « Ajouter un tag »." }
       - { label: Afficher une zone, name: zone, widget: boolean, default: false, hint: "Relie les points du projet par une zone colorée sur la carte (utile à partir de deux points)." }
       - label: Liens
         name: links
@@ -82,6 +86,15 @@ collections:
         buttons: [bold, italic, link, bulleted-list, numbered-list]
         editor_components: []
         modes: [rich_text]
+
+  - name: tags
+    label: Tags
+    label_singular: Tag
+    folder: src/content/tags
+    format: yml
+    create: true
+    fields:
+      - { label: Nom, name: title, widget: string }
 
   - name: evenements
     label: Agenda

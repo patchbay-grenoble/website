@@ -761,6 +761,20 @@ button.bouton {
   font-weight: 700;
 }
 
+/* Tags d'un projet : pastilles cliquables vers la page du tag */
+.badges li:has(a) {
+  padding: 0;
+  border: 0;
+}
+
+.badges a {
+  display: inline-block;
+  padding: 0.05rem 0.7rem;
+  border: 2px solid var(--texte);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  text-decoration: none;
+}
+
 .membres {
   font-weight: 700;
 }
