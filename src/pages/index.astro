@@ -84,7 +84,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
     </p>
     <p class="liens">
       <button class="bouton" type="button" command="show-modal" commandfor="modale-collectif">En savoir plus</button>
-      <button class="bouton" type="button" command="show-modal" commandfor="modale-contact">Écrire au collectif</button>
+      <button id="contact" class="bouton" type="button" command="show-modal" commandfor="modale-contact">Écrire au collectif</button>
     </p>
     <Modale id="modale-collectif" titre="Le collectif">
       <p>Patchbay réunit des artistes et des projets de musiques électroniques live à Grenoble, des esthétiques expérimentales et du sound-art jusqu’aux formats très dansants. Le nom vient du studio : c’est l’endroit où l’on branche les choses les unes aux autres.</p>
@@ -129,11 +129,22 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
     const fenetreContact = document.getElementById('modale-contact');
     const formulaire = fenetreContact?.querySelector('form');
     let widget;
-    fenetreContact?.addEventListener('command', (e) => {
-      if (e.command !== 'show-modal' || document.getElementById('turnstile-api')) return;
+    const chargerTurnstile = () => {
+      if (document.getElementById('turnstile-api')) return;
       window.onTurnstileLoad = () => { widget = turnstile.render('#contact-turnstile', { sitekey: formulaire.dataset.cle, language: 'fr' }); };
       document.head.append(Object.assign(document.createElement('script'), { id: 'turnstile-api', async: true, src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad' }));
-    });
+    };
+    fenetreContact?.addEventListener('command', (e) => { if (e.command === 'show-modal') chargerTurnstile(); });
+    // Lien « contact » du menu (/#contact, depuis n'importe quelle page) : ouvre la fenêtre ; sans JavaScript, l'ancre mène au bouton
+    const surAncre = () => {
+      if (location.hash !== '#contact' || !fenetreContact || fenetreContact.open) return;
+      chargerTurnstile();
+      fenetreContact.showModal();
+    };
+    surAncre();
+    window.addEventListener('hashchange', surAncre);
+    // À la fermeture, l'ancre est retirée pour qu'un nouveau clic sur « contact » rouvre la fenêtre
+    fenetreContact?.addEventListener('close', () => { if (location.hash === '#contact') history.replaceState(null, '', location.pathname); });
     const ERREURS = {
       invalide: 'Vérifiez les champs du formulaire.',
       verification: 'La vérification anti-robot a échoué, réessayez.',

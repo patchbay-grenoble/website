@@ -90,3 +90,8 @@ test('contact : fenêtre avec le formulaire du contrat (mêmes champs et sujets 
   expect(sujets).toEqual(['Booking / programmation', 'Rejoindre le collectif', 'Presse', 'Autre']);
   expect(accueil).not.toMatch(/<script[^>]+src="https:\/\/challenges\.cloudflare\.com/);
 });
+
+test('contact dans le menu : lien /#contact vers le bouton du formulaire (cible de l’ancre, même sans JavaScript)', () => {
+  expect(accueil).toContain('href="/#contact"');
+  expect(accueil).toMatch(/<button[^>]*id="contact"[^>]*commandfor="modale-contact"/);
+});
