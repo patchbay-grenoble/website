@@ -778,3 +778,44 @@ button.bouton {
 .membres {
   font-weight: 700;
 }
+
+/* Formulaire de contact */
+.contact p {
+  margin: 0 0 1rem;
+}
+
+.contact label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.contact :is(input, select, textarea) {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 2px solid var(--texte);
+  border-radius: 6px 3px 7px 4px;
+  background: var(--panneau);
+  color: inherit;
+  font: inherit;
+}
+
+/* Hors écran plutôt que masqué : certains robots ignorent les champs en display: none */
+.contact .piege {
+  position: absolute;
+  left: -9999px;
+}
+
+#contact-turnstile {
+  min-height: 65px;
+  margin-bottom: 1rem;
+}
+
+.discret {
+  color: var(--discret);
+  font-size: 0.8rem;
+}
+
+.statut-envoi {
+  font-weight: 700;
+}

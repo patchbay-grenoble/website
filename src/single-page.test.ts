@@ -78,3 +78,15 @@ test('tags : une page par tag listant exactement ses projets ; badges liés dans
   }
   for (const p of projets) for (const t of p.data.tags ?? []) expect(accueil, `${p.slug} -> ${t}`).toContain(`href="/tags/${t}/"`);
 });
+
+test('contact : fenêtre avec le formulaire du contrat (mêmes champs et sujets que le Worker), Turnstile non chargé d’avance', async () => {
+  const contact = JSON.parse(await Bun.file(`${racine}src/data/contact.json`).text());
+  const fenetre = accueil.match(/<dialog[^>]*id="modale-contact"[\s\S]*?<\/dialog>/)?.[0] ?? '';
+  expect(accueil).toContain('commandfor="modale-contact"');
+  expect(fenetre).toContain(`action="${contact.worker}"`);
+  expect(fenetre).toContain(`data-cle="${contact.turnstile}"`);
+  for (const nom of ['nom', 'email', 'sujet', 'message', 'site_web']) expect(fenetre, nom).toContain(`name="${nom}"`);
+  const sujets = [...fenetre.matchAll(/<option>([^<]+)<\/option>/g)].map((x) => x[1]);
+  expect(sujets).toEqual(['Booking / programmation', 'Rejoindre le collectif', 'Presse', 'Autre']);
+  expect(accueil).not.toMatch(/<script[^>]+src="https:\/\/challenges\.cloudflare\.com/);
+});
