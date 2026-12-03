@@ -1,0 +1,353 @@
+/* Outils de la carte (bascule 2D/3D, plein écran) : en haut à droite, par-dessus la carte */
+.carte {
+  position: relative;
+}
+
+.outils-carte {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Bascule 2D / 3D : boutons radio et :has(), sans JavaScript */
+.bascule {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.bascule input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.bascule label,
+.plein-ecran {
+  padding: 0.15rem 0.9rem;
+  border: 2px solid var(--texte);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  background: var(--fond);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bascule input:checked + label,
+.plein-ecran[aria-pressed="true"] {
+  background: var(--rose);
+  color: var(--encre);
+}
+
+/* Plein écran : la carte (2D ou 3D) occupe tout l'écran */
+.carte:fullscreen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  overflow: auto;
+  background: var(--fond);
+}
+
+.carte:fullscreen .outils-carte {
+  top: 1.75rem;
+  right: 1.75rem;
+}
+
+.carte:fullscreen .plan {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.carte:fullscreen .scene {
+  height: calc(100dvh - 8rem);
+  aspect-ratio: auto;
+}
+
+.bascule input:focus-visible + label {
+  outline: 3px solid var(--rose-texte);
+  outline-offset: 3px;
+}
+
+.vue3d,
+.texte-3d,
+.carte:has(#vue-3d:checked) .plan,
+.carte:has(#vue-3d:checked) .texte-2d {
+  display: none;
+}
+
+.carte:has(#vue-3d:checked) .vue3d,
+.carte:has(#vue-3d:checked) .texte-3d {
+  display: block;
+}
+
+/* Vue 3D : boîte en transformations CSS. Repère du cube : x vers la droite, y vers le bas (CSS), z vers le
+   spectateur. Sol = carte 2D (axe 1 en x, axe 2 en profondeur, dark devant), axe 3 en hauteur.
+   Avec l'angle de départ (rotateY 35°), la paroi du fond (z = -s/2) et celle de droite (x = +s/2) sont derrière. */
+/* Arête de la boîte, d'après la taille de la scène (unités cq) : de biais, boîte et libellés extérieurs
+   prennent ~1.8 fois l'arête en largeur et ~1.65 fois en hauteur. Le zoom agrandit l'arête (mise en page) et la
+   perspective du même facteur : image agrandie, points et libellés à taille fixe */
+.vue3d {
+  --s0: min(52cqw, 56cqh);
+  --s: calc(var(--s0) * var(--zoom));
+  --rx: -25deg;
+  --ry: 35deg;
+  --zoom: 1;
+  --tx: 0px;
+  --ty: 0px;
+}
+
+.scene {
+  position: relative;
+  /* Même cadre que la carte 2D (.plan) : carré, 16/10 dès 40rem de large */
+  container-type: size;
+  aspect-ratio: 1;
+  overflow: hidden;
+  perspective: calc(1400px * var(--zoom));
+  background: var(--panneau);
+  border: 2.5px solid var(--texte);
+  border-radius: 2% 1% 2.5% 1.5% / 1.5% 2.5% 1% 2%;
+  cursor: grab;
+  touch-action: pan-y;
+  /* Sans sélection de texte : glisser en sortant de la scène sélectionnait les libellés, et le glisser suivant
+     devenait un glisser-déposer de cette sélection (pointercancel, la rotation s'arrêtait aussitôt) */
+  user-select: none;
+}
+
+@container carte (min-width: 40rem) {
+  .scene {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+.scene:active {
+  cursor: grabbing;
+}
+
+/* Centre de la boîte au-dessus du milieu : en perspective, l'angle avant (en bas) dépasse plus que l'arrière ;
+   un peu à droite car les libellés des axes 2 et 3 sont à gauche */
+.cube {
+  position: absolute;
+  left: calc(50% + var(--s0) * 0.05);
+  top: 43%;
+  transform-style: preserve-3d;
+  /* Caméra : décalage latéral (avec parallaxe), le zoom passe par --s */
+  transform: translate(var(--tx), var(--ty)) rotateX(var(--rx)) rotateY(var(--ry));
+}
+
+/* Faces en retrait de 1px : collées, Chromium les découpe mal là où elles se rencontrent (bas des parois manquant,
+   ou parois entières, une fois zoomé) ; un seul trait par arête commune (voir .fond et .cote) */
+.paroi {
+  position: absolute;
+  left: calc(var(--s) / -2 + 1px);
+  top: calc(var(--s) / -2 + 1px);
+  width: calc(var(--s) - 2px);
+  height: calc(var(--s) - 2px);
+  background-color: color-mix(in srgb, var(--fond) 60%, transparent);
+  background-image:
+    linear-gradient(var(--trait) 1px, transparent 1px),
+    linear-gradient(90deg, var(--trait) 1px, transparent 1px);
+  background-size: 12.5% 12.5%;
+  border: 2px solid var(--texte);
+}
+
+/* Valeur médiane de chaque axe : ligne en tirets au milieu de chaque paroi, comme la croix de la carte 2D
+   (sol : axes 1 et 2 ; fond : axes 1 et 3 ; côté : axes 2 et 3) */
+.paroi::before,
+.paroi::after {
+  content: "";
+  position: absolute;
+  border: 0 dashed var(--discret);
+}
+
+.paroi::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top-width: 2px;
+}
+
+.paroi::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left-width: 2px;
+}
+
+.sol {
+  transform: translateY(calc(var(--s) / 2)) rotateX(90deg);
+}
+
+.fond {
+  transform: translateZ(calc(var(--s) / -2));
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.cote {
+  transform: translateX(calc(var(--s) / 2)) rotateY(90deg);
+  border-bottom: 0;
+}
+
+/* Positions 0-100 ramenées à 4-96 % de l'arête, comme en 2D */
+.p3,
+.projet3d {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.p3 {
+  --X: calc((var(--px) * 0.0092 - 0.46) * var(--s));
+  --Y: calc((0.46 - var(--pz) * 0.0092) * var(--s));
+  --Z: calc((0.46 - var(--py) * 0.0092) * var(--s));
+  --teinte: color-mix(in oklch, var(--rose) calc(var(--pz) * 1%), var(--texte));
+}
+
+/* Face au spectateur : rotations inverses de celles du cube, dans l'ordre inverse */
+.point3d,
+.lib3d {
+  position: absolute;
+  transform: translate3d(var(--X), var(--Y), var(--Z)) rotateY(calc(var(--ry) * -1)) rotateX(calc(var(--rx) * -1));
+}
+
+.jack3d {
+  position: absolute;
+  left: -0.7rem;
+  top: -0.7rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--panneau) 0 27%, var(--teinte) 30%);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.projet3d:has(.jack3d:hover, .jack3d:focus-visible) .jack3d {
+  box-shadow: 0 0 0 3px var(--rose);
+}
+
+.jack3d:hover,
+.jack3d:focus-visible {
+  transform: scale(1.3);
+}
+
+/* Zones des projets en 3D : calque 2D par-dessus la scène (mêmes formes et couleurs qu'en 2D) */
+.zones3d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.zones3d .zone {
+  filter: url(#zone-papier-3d);
+}
+
+.zones3d .zone.active {
+  opacity: 0.3;
+}
+
+/* Nom du point survolé : bulle en 2D par-dessus la scène, placée par le script */
+.infobulle {
+  position: absolute;
+  z-index: 1;
+  translate: 0 -50%;
+  width: max-content;
+  max-width: 20rem;
+  margin: 0;
+  padding: 0.05rem 0.5rem;
+  background: var(--rose);
+  border: 2px solid var(--texte);
+  border-radius: 3px 8px 4px 7px;
+  color: var(--encre);
+  font-size: 0.8rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Ombres du point sur le sol et les deux parois du fond */
+.ombre {
+  position: absolute;
+  left: -0.25rem;
+  top: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--teinte);
+  opacity: 0.45;
+}
+
+.ombre-sol {
+  transform: translate3d(var(--X), calc(var(--s) / 2), var(--Z)) rotateX(90deg);
+}
+
+.ombre-fond {
+  transform: translate3d(var(--X), var(--Y), calc(var(--s) / -2));
+}
+
+.ombre-cote {
+  transform: translate3d(calc(var(--s) / 2), var(--Y), var(--Z)) rotateY(90deg);
+}
+
+/* Libellés des axes : position en fractions de l'arête (0 à 1) ; --lz comme y : 0 devant (dark), 1 au fond */
+.lib3d {
+  --X: calc((var(--lx) - 0.5) * var(--s));
+  --Y: calc((var(--ly) - 0.5) * var(--s));
+  --Z: calc((0.5 - var(--lz)) * var(--s));
+  /* Posé au-dessus de son point d'ancrage (centré, il passerait à moitié sous le sol) ; --ax : ancrage
+     horizontal (0 = début du texte, 1 = fin), pour qu'un libellé long près d'une paroi s'étende vers l'intérieur */
+  translate: calc(var(--ax, 0.5) * -100%) -110%;
+  color: var(--discret);
+  font: italic 400 min(0.9rem, 3.4cqw)/1 var(--titre);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.sous-scene {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.camera {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.legende3d {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.degrade {
+  width: 8rem;
+  height: 0.6rem;
+  border: 1.5px solid var(--texte);
+  border-radius: 3px;
+  background: linear-gradient(in oklch to right, var(--texte), var(--rose));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cube {
+    transition: transform 0.15s ease-out;
+  }
+}

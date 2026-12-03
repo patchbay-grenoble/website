@@ -36,13 +36,14 @@ collections:
         name: positions
         widget: list
         min: 1
-        default: [{ x: 50, y: 50 }]
-        summary: "{{fields.label}} ({{fields.x}}, {{fields.y}})"
-        hint: "Un point par facette du projet (par exemple un live ambient et un set club). Le libellé apparaît au survol du point."
+        default: [{ x: 50, y: 50, z: 50 }]
+        summary: "{{fields.label}} ({{fields.x}}, {{fields.y}}, {{fields.z}})"
+        hint: "Un point par facette du projet (par exemple un live ambient et un set club). Le libellé apparaît au survol du point. Les noms des axes se règlent dans Réglages > Axes de la carte."
         fields:
           - { label: Libellé, name: label, widget: string, required: false }
-          - { label: "Expérimental ←→ dansant", name: x, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = expérimental, 100 = dansant" }
-          - { label: "Dark ←→ chill", name: y, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = dark, 100 = chill" }
+          - { label: "Axe 1 (horizontal)", name: x, widget: curseur, axe: x, min: 0, max: 100, step: 1, default: 50 }
+          - { label: "Axe 2 (vertical)", name: y, widget: curseur, axe: y, min: 0, max: 100, step: 1, default: 50 }
+          - { label: "Axe 3 (3D)", name: z, widget: curseur, axe: z, min: 0, max: 100, step: 1, default: 50, hint: "Hauteur dans la vue 3D, et couleur du point." }
       - { label: Artistes, name: artistes, widget: relation, collection: profils, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false, hint: "Profils des personnes qui font ce projet. Leur page listera ce projet." }
       - { label: Tags, name: tags, widget: relation, collection: tags, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false, hint: "Tapez pour retrouver un tag existant, ou créez-en un avec le bouton « Ajouter un tag »." }
       - { label: Afficher une zone, name: zone, widget: boolean, default: false, hint: "Relie les points du projet par une zone colorée sur la carte (utile à partir de deux points)." }
@@ -126,3 +127,25 @@ collections:
             widget: list
             required: false
             field: { label: Instance, name: instance, widget: string }
+      - name: axes
+        label: Axes de la carte
+        file: src/data/axes.json
+        fields:
+          - label: Axe 1 (horizontal)
+            name: x
+            widget: object
+            fields:
+              - { label: Gauche, name: min, widget: string }
+              - { label: Droite, name: max, widget: string }
+          - label: Axe 2 (vertical)
+            name: y
+            widget: object
+            fields:
+              - { label: Bas, name: min, widget: string }
+              - { label: Haut, name: max, widget: string }
+          - label: Axe 3 (3D, et couleur des points)
+            name: z
+            widget: object
+            fields:
+              - { label: Bas, name: min, widget: string }
+              - { label: Haut, name: max, widget: string }

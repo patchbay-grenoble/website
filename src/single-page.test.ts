@@ -123,3 +123,59 @@ test('types de profil : badges liés sur les profils, une page par type listant 
     for (const t of p.data.types) expect(page, `${p.id} -> ${t}`).toContain(`href="/types/${slugType(t)}/"`);
   }
 });
+
+test('axes : /axes.json publié tel que src/data/axes.json ; chaque position a une hauteur z', async () => {
+  const axes = JSON.parse(await Bun.file(`${racine}src/data/axes.json`).text());
+  expect(JSON.parse(await lire(`${dist}/axes.json`))).toEqual(axes);
+  for (const p of projets) for (const q of p.data.positions) expect(typeof (q.z ?? 50), p.slug).toBe('number');
+});
+
+test('carte : libellés des axes et texte d’introduction tirés de axes.json ; bascule 2D/3D, 2D par défaut', async () => {
+  const axes = JSON.parse(await Bun.file(`${racine}src/data/axes.json`).text());
+  const plan = accueil.match(/<div class="plan">[\s\S]*?<\/svg>[\s\S]*?<span class="lib lib-b">[^<]*<\/span>/)?.[0] ?? '';
+  expect(plan).toContain(`<span class="lib lib-g">${axes.x.min}</span>`);
+  expect(plan).toContain(`<span class="lib lib-d">${axes.x.max}</span>`);
+  expect(plan).toContain(`<span class="lib lib-b">${axes.y.min}</span>`);
+  expect(plan).toContain(`<span class="lib lib-h">${axes.y.max}</span>`);
+  expect(accueil).toContain(`${axes.z.min} ←→ ${axes.z.max}`);
+  expect(accueil).toMatch(/<input[^>]*id="vue-2d"[^>]*checked/);
+  expect(accueil).toMatch(/<input[^>]*id="vue-3d"/);
+});
+
+test('vue 3D : un point par position (hauteur z, fiche du projet au clic), libellés des 3 axes et légende', async () => {
+  const axes = JSON.parse(await Bun.file(`${racine}src/data/axes.json`).text());
+  const vue = accueil.match(/<div class="vue3d"[\s\S]*?<!-- fin vue3d -->/)?.[0] ?? '';
+  const total = projets.reduce((n, p) => n + p.data.positions.length, 0);
+  expect(vue.match(/<button class="jack3d"/g)?.length).toBe(total);
+  for (const p of projets) {
+    for (const q of p.data.positions) expect(vue, p.slug).toContain(`--px:${q.x};--py:${q.y};--pz:${q.z ?? 50}`);
+    expect(vue, p.slug).toContain(`commandfor="fiche-${p.slug}"`);
+  }
+  for (const k of ['x', 'y', 'z']) for (const b of ['min', 'max']) expect(vue, `${k}.${b}`).toContain(`>${axes[k][b]}<`);
+  expect(vue).toContain('class="legende3d"');
+});
+
+test('carte : outils en haut à droite (bascule 2D/3D, plein écran caché sans JavaScript), introduction sans retour forcé', () => {
+  const outils = accueil.match(/<div class="outils-carte">[\s\S]*?<\/button>/)?.[0] ?? '';
+  expect(outils).toContain('id="vue-2d"');
+  expect(outils).toContain('id="vue-3d"');
+  expect(outils).toMatch(/<button[^>]*class="plein-ecran"[^>]*hidden/);
+  expect(accueil).toContain('<p class="chapo chapo-ligne">De l’expérimental au dansant');
+});
+
+test('vue 3D : zones des projets qui en demandent une (calque dessiné par le script)', () => {
+  const vue = accueil.match(/<div class="vue3d"[\s\S]*?<!-- fin vue3d -->/)?.[0] ?? '';
+  expect(vue).toContain('<svg class="zones3d"');
+  expect(vue.match(/<div class="projet3d" data-zone/g)?.length ?? 0).toBe(projets.filter((p) => p.data.zone).length);
+});
+
+test('thème : bouton clair/sombre dans l’en-tête, choix appliqué avant l’affichage, logos des deux thèmes', async () => {
+  for (const page of [accueil, await lire(`${dist}/projets/${slugs[0]}/index.html`)]) {
+    expect(page).toMatch(/<button[^>]*class="theme"/);
+    expect(page).toMatch(/<script>[^<]*localStorage[^<]*data-theme[^<]*<\/script>[\s\S]*<\/head>/);
+    expect(page).toContain('avatar-small-light-transparent.svg');
+    expect(page).toContain('avatar-small-dark-transparent.svg');
+  }
+  expect(accueil).toContain('patchbay-transparent-black.svg');
+  expect(accueil).toContain('patchbay-transparent-white.svg');
+});

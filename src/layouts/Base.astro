@@ -27,19 +27,23 @@ const nav = [
     <meta name="theme-color" content="#ece9e0" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Thème choisi sur cet appareil, appliqué avant l'affichage (sinon celui du système) -->
+    <script is:inline>try { const t = localStorage.getItem('theme'); if (t === 'clair' || t === 'sombre') document.documentElement.setAttribute('data-theme', t); } catch {}</script>
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
     <header class="haut">
       <a class="marque" href="/" aria-label="Patchbay, accueil">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="/logo/avatar-small-dark-transparent.svg" />
-          <img src="/logo/avatar-small-light-transparent.svg" alt="" width="64" height="64" />
-        </picture>
+        <img class="si-clair" src="/logo/avatar-small-light-transparent.svg" alt="" width="64" height="64" />
+        <img class="si-sombre" src="/logo/avatar-small-dark-transparent.svg" alt="" width="64" height="64" />
       </a>
       <nav aria-label="Navigation principale">
         {nav.map((n) => <a href={n.href}>{n.label}</a>)}
       </nav>
+      <!-- Affiché par le script (sans JavaScript, le thème du système s'applique) -->
+      <button class="theme" type="button" aria-label="Thème sombre" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg>
+      </button>
     </header>
     <main id="contenu"><slot /></main>
     <footer class="bas">
@@ -50,5 +54,24 @@ const nav = [
         {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
       </p>
     </footer>
+    <script is:inline>
+      // Bouton clair / sombre : le choix est gardé sur cet appareil ; sans choix, le thème du système
+      (() => {
+        const bouton = document.querySelector('.theme');
+        if (!bouton) return;
+        const systeme = matchMedia('(prefers-color-scheme: dark)');
+        const sombre = () => (document.documentElement.getAttribute('data-theme') ?? (systeme.matches ? 'sombre' : 'clair')) === 'sombre';
+        const majBouton = () => bouton.setAttribute('aria-pressed', String(sombre()));
+        bouton.hidden = false;
+        majBouton();
+        systeme.addEventListener('change', majBouton);
+        bouton.addEventListener('click', () => {
+          const theme = sombre() ? 'clair' : 'sombre';
+          document.documentElement.setAttribute('data-theme', theme);
+          try { localStorage.setItem('theme', theme); } catch {}
+          majBouton();
+        });
+      })();
+    </script>
   </body>
 </html>

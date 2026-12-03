@@ -24,10 +24,29 @@ export function enveloppe(points: Point[]): Point[] {
   return [...demi(tri), ...demi([...tri].reverse())];
 }
 
-// Chemin SVG (viewBox 0 0 100 100, y vers le haut) : tracé avec un trait épais aux bouts et angles ronds,
-// un point donne un disque, deux points une gélule, trois et plus un polygone arrondi
-export function cheminZone(points: Point[]): string {
-  const h = enveloppe(points).map((p) => `${+pos(p.x).toFixed(2)} ${+(100 - pos(p.y)).toFixed(2)}`);
+// Chemin SVG de l'enveloppe, dans les coordonnées des points : tracé avec un trait épais aux bouts et angles
+// ronds, un point donne un disque, deux points une gélule, trois et plus un polygone arrondi.
+// Sert tel quel à la vue 3D (points en pixels à l'écran)
+export function cheminPoints(points: Point[]): string {
+  const h = enveloppe(points).map((p) => `${+p.x.toFixed(1)} ${+p.y.toFixed(1)}`);
   if (h.length === 1) return `M${h[0]}L${h[0]}`;
   return `M${h.join('L')}${h.length > 2 ? 'Z' : ''}`;
+}
+
+// Zone de la carte 2D (viewBox 0 0 100 100, y vers le haut)
+export const cheminZone = (points: Point[]): string =>
+  cheminPoints(points.map((p) => ({ x: pos(p.x), y: 100 - pos(p.y) })));
+
+// Vue 3D : angle de départ (vue un peu plongeante, comme un nuage de points en 3D classique) et inclinaison
+// bornée, de la vue de dessus (-85°) à un peu par-dessous (5°)
+export const DEPART_3D = { rx: -25, ry: 35 };
+export const incliner = (rx: number) => Math.min(5, Math.max(-85, rx));
+
+// Caméra de la vue 3D : zoom k (borné de 0.5 à 4) et décalage t en pixels. Zoomer d'un facteur f vers le point c
+// (pixels depuis l'origine de la boîte) : ce point reste en place à l'écran, t' = c - (c - t) * k' / k
+export type Camera = { k: number; tx: number; ty: number };
+export function zoomer(cam: Camera, f: number, c: { x: number; y: number }): Camera {
+  const k = Math.min(4, Math.max(0.5, cam.k * f));
+  const r = k / cam.k;
+  return { k, tx: c.x - (c.x - cam.tx) * r, ty: c.y - (c.y - cam.ty) * r };
 }

@@ -22,10 +22,8 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
 <Base>
   <div class="hero">
     <h1 class="logo">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="/logo/patchbay-transparent-white.svg" />
-        <img src="/logo/patchbay-transparent-black.svg" alt="Patchbay" width="420" height="220" />
-      </picture>
+      <img class="si-clair" src="/logo/patchbay-transparent-black.svg" alt="Patchbay" width="420" height="220" />
+      <img class="si-sombre" src="/logo/patchbay-transparent-white.svg" alt="Patchbay" width="420" height="220" />
     </h1>
     <p class="chapo">Un collectif pour les musiques électroniques live à Grenoble, des recherches sonores aux sets les plus dansants.</p>
     <p class="liens">
@@ -36,7 +34,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
 
   <section id="carte">
     <h2>Cartographie du live</h2>
-    <p class="chapo">De l’expérimental au dansant, du dark au chill : où se situent les projets du collectif.</p>
+    <p class="chapo chapo-ligne">De l’expérimental au dansant, du dark au chill : où se situent les projets du collectif.</p>
     <Carte projets={projets} />
     {projets.map((p) => (
       <Modale id={`fiche-${p.id}`} titre={p.data.title}>

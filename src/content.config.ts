@@ -9,7 +9,15 @@ const projets = defineCollection({
     tagline: z.string().optional(),
     // Une ou plusieurs places sur la carte : x = expérimental (0) vers dansant (100), y = dark (0) vers chill (100)
     positions: z
-      .array(z.object({ label: z.string().optional(), x: z.number().min(0).max(100), y: z.number().min(0).max(100) }))
+      .array(
+        z.object({
+          label: z.string().optional(),
+          x: z.number().min(0).max(100),
+          y: z.number().min(0).max(100),
+          // Hauteur dans la vue 3D et couleur du point ; 50 pour les positions saisies avant l'axe
+          z: z.number().min(0).max(100).default(50),
+        }),
+      )
       .min(1),
     // Relie les positions du projet par une zone sur la carte
     zone: z.boolean().default(false),

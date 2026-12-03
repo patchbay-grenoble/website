@@ -4,6 +4,7 @@ tagline: À remplacer par un vrai projet du collectif
 positions:
   - x: 18
     'y': 62
+    z: 20
 links:
   - label: SoundCloud
     url: https://soundcloud.com/

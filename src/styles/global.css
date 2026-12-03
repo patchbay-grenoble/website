@@ -1,27 +1,58 @@
 :root {
+  /* Thème : celui du système, sauf choix fait avec le bouton de l'en-tête (data-theme sur <html>) ;
+     light-dark() suit color-scheme, que le choix force */
   color-scheme: light dark;
-  --fond: #ece9e0;
-  --texte: #151515;
-  --discret: #5a574f;
-  --panneau: #e1ddd0;
-  --trait: rgba(21, 21, 21, 0.22);
+  --fond: light-dark(#ece9e0, #151515);
+  --texte: light-dark(#151515, #ece9e0);
+  --discret: light-dark(#5a574f, #a9a69d);
+  --panneau: light-dark(#e1ddd0, #1d1d1d);
+  --trait: light-dark(rgba(21, 21, 21, 0.22), rgba(236, 233, 224, 0.22));
   --rose: #ff3d9a;
-  --rose-texte: #c4146f;
+  --rose-texte: light-dark(#c4146f, #ff3d9a);
   --encre: #151515;
   --titre: "Permanent Marker", "Marker Felt", "Arial Black", sans-serif;
   --corps: "Space Mono", ui-monospace, Menlo, Consolas, monospace;
-  --sep: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 28'%3E%3Cpath d='M10 10C70 24 130 20 170 15S215 8 230 6' fill='none' stroke='%23ff3d9a' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='10' r='7' fill='%23151515'/%3E%3Ccircle cx='230' cy='6' r='7' fill='%23151515'/%3E%3C/svg%3E");
+  --sep-clair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 28'%3E%3Cpath d='M10 10C70 24 130 20 170 15S215 8 230 6' fill='none' stroke='%23ff3d9a' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='10' r='7' fill='%23151515'/%3E%3Ccircle cx='230' cy='6' r='7' fill='%23151515'/%3E%3C/svg%3E");
+  --sep-sombre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 28'%3E%3Cpath d='M10 10C70 24 130 20 170 15S215 8 230 6' fill='none' stroke='%23ff3d9a' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='10' r='7' fill='%23ece9e0'/%3E%3Ccircle cx='230' cy='6' r='7' fill='%23ece9e0'/%3E%3C/svg%3E");
+  --sep: var(--sep-clair);
+}
+
+:root[data-theme="clair"] {
+  color-scheme: light;
+}
+
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+}
+
+/* Ce que light-dark() ne couvre pas (images) : séparateur des sections et logos des deux thèmes */
+.si-sombre {
+  display: none;
+}
+
+:root[data-theme="sombre"] {
+  --sep: var(--sep-sombre);
+}
+
+:root[data-theme="sombre"] .si-clair {
+  display: none;
+}
+
+:root[data-theme="sombre"] .si-sombre {
+  display: inline;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --fond: #151515;
-    --texte: #ece9e0;
-    --discret: #a9a69d;
-    --panneau: #1d1d1d;
-    --trait: rgba(236, 233, 224, 0.22);
-    --rose-texte: #ff3d9a;
-    --sep: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 28'%3E%3Cpath d='M10 10C70 24 130 20 170 15S215 8 230 6' fill='none' stroke='%23ff3d9a' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='10' r='7' fill='%23ece9e0'/%3E%3Ccircle cx='230' cy='6' r='7' fill='%23ece9e0'/%3E%3C/svg%3E");
+  :root:not([data-theme="clair"]) {
+    --sep: var(--sep-sombre);
+  }
+
+  :root:not([data-theme="clair"]) .si-clair {
+    display: none;
+  }
+
+  :root:not([data-theme="clair"]) .si-sombre {
+    display: inline;
   }
 }
 
@@ -50,7 +81,7 @@ body {
 
 main {
   flex: 1;
-  width: min(72rem, 100% - 2.5rem);
+  width: min(80rem, 100% - 2.5rem);
   margin-inline: auto;
   padding-block: 2rem 4rem;
 }
@@ -144,7 +175,7 @@ img {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem 2rem;
-  width: min(72rem, 100% - 2.5rem);
+  width: min(80rem, 100% - 2.5rem);
   margin: 1rem auto 0;
 }
 
@@ -160,6 +191,34 @@ img {
 .marque img {
   width: 4rem;
   height: 4rem;
+}
+
+/* Menu à droite, bouton du thème à sa suite */
+.haut nav {
+  margin-left: auto;
+}
+
+.theme {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 2px solid var(--texte);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* L'attribute hidden ne l'emporterait pas sur display: grid */
+.theme[hidden] {
+  display: none;
+}
+
+.theme:hover {
+  border-color: var(--rose);
+  color: var(--rose-texte);
 }
 
 .haut nav {
@@ -207,6 +266,11 @@ img {
 .chapo {
   max-width: 38ch;
   font-size: 1.1rem;
+}
+
+/* Chapeau sans largeur limitée : une ligne tant que l'écran le permet */
+.chapo-ligne {
+  max-width: none;
 }
 
 .liens {
@@ -258,7 +322,7 @@ button.bouton {
 
 @container carte (min-width: 40rem) {
   .plan {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
   }
 }
 
@@ -699,7 +763,7 @@ button.bouton {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem 2rem;
-  width: min(72rem, 100% - 2.5rem);
+  width: min(80rem, 100% - 2.5rem);
   margin: 0 auto;
   padding: 1.5rem 0 2rem;
   border-top: 2px solid var(--trait);

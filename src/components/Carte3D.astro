@@ -1,0 +1,193 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { AXES } from '../lib/axes';
+interface Props { projets: CollectionEntry<'projets'>[] }
+const { projets } = Astro.props;
+---
+<div class="vue3d">
+  <div class="scene" tabindex="0" role="group" aria-label="Carte en 3D : glissez ou utilisez les flèches pour la faire tourner, avec Maj pour la déplacer ; + et − pour zoomer">
+    <div class="cube">
+      <div class="paroi sol" aria-hidden="true"></div>
+      <div class="paroi fond" aria-hidden="true"></div>
+      <div class="paroi cote" aria-hidden="true"></div>
+      <!-- Libellés hors de la boîte, le long des arêtes libres (à l'angle de départ) : avant pour l'axe 1,
+           gauche pour l'axe 2, verticale gauche pour l'axe 3 ; --ax 1 = le texte s'étend vers l'extérieur -->
+      <span class="lib3d" style="--lx:0.02;--ly:1;--lz:-0.12;--ax:0">{AXES.x.min}</span>
+      <span class="lib3d" style="--lx:0.98;--ly:1;--lz:-0.12;--ax:1">{AXES.x.max}</span>
+      <span class="lib3d" style="--lx:-0.08;--ly:1;--lz:0.04;--ax:1">{AXES.y.min}</span>
+      <span class="lib3d" style="--lx:-0.08;--ly:1;--lz:0.8;--ax:1">{AXES.y.max}</span>
+      <span class="lib3d" style="--lx:-0.06;--ly:0.86;--lz:1;--ax:1">{AXES.z.min}</span>
+      <span class="lib3d" style="--lx:-0.06;--ly:0.04;--lz:1;--ax:1">{AXES.z.max}</span>
+      {projets.map((p) => (
+        <div class="projet3d" data-zone={p.data.zone ? '' : undefined} data-projet={p.id}>
+          {p.data.positions.map((q) => (
+            <div class="p3" style={`--px:${q.x};--py:${q.y};--pz:${q.z ?? 50}`}>
+              <span class="ombre ombre-sol" aria-hidden="true"></span>
+              <span class="ombre ombre-fond" aria-hidden="true"></span>
+              <span class="ombre ombre-cote" aria-hidden="true"></span>
+              <div class="point3d">
+                <button class="jack3d" type="button" command="show-modal" commandfor={`fiche-${p.id}`} aria-label={q.label ? `${p.data.title}, ${q.label}` : p.data.title} data-nom={q.label ? `${p.data.title} · ${q.label}` : p.data.title}></button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <!-- Zones des projets, en 2D par-dessus la scène, retracées par le script d'après la position des points à l'écran -->
+    <svg class="zones3d" aria-hidden="true">
+      <filter id="zone-papier-3d" filterUnits="userSpaceOnUse" x="-500" y="-500" width="3000" height="3000">
+        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" />
+        <feDisplacementMap in="SourceGraphic" scale="8" />
+      </filter>
+      <g class="calque-zones"></g>
+    </svg>
+    <!-- Nom du point survolé, en 2D par-dessus la scène : dans le monde 3D, une paroi pourrait le cacher -->
+    <p class="infobulle" aria-hidden="true" hidden></p>
+  </div>
+  <div class="sous-scene">
+    <p class="legende3d"><span>{AXES.z.min}</span><span class="degrade" aria-hidden="true"></span><span>{AXES.z.max}</span></p>
+    <div class="camera">
+      <button class="bouton" type="button" data-zoom="0.8" aria-label="Dézoomer">−</button>
+      <button class="bouton" type="button" data-zoom="1.25" aria-label="Zoomer">+</button>
+      <button class="bouton recentrer" type="button">Recentrer</button>
+    </div>
+  </div>
+</div><!-- fin vue3d -->
+
+<script>
+  // Vue 3D : rotation (glisser, flèches), déplacement (Maj + glisser, Maj + flèches), zoom (Maj ou Ctrl + molette,
+  // molette seule en plein écran, + et −, boutons), « Recentrer »
+  import { cheminPoints, DEPART_3D, incliner, zoomer, type Camera } from '../lib/carte';
+  for (const vue of document.querySelectorAll<HTMLElement>('.vue3d')) {
+    const scene = vue.querySelector<HTMLElement>('.scene')!;
+    let { rx, ry } = DEPART_3D;
+    const centre: Camera = { k: 1, tx: 0, ty: 0 };
+    let cam = centre;
+    // Zones : enveloppe des points de chaque projet concerné, tracée en pixels sur le calque
+    const calque = vue.querySelector<SVGGElement>('.calque-zones')!;
+    const avecZone = [...vue.querySelectorAll<HTMLElement>('.projet3d[data-zone]')];
+    let projetSurvole: string | undefined;
+    const dessinerZones = () => {
+      const s = scene.getBoundingClientRect();
+      if (!s.width) return;
+      calque.replaceChildren(
+        ...avecZone.map((g) => {
+          const points = [...g.querySelectorAll('.jack3d')].map((j) => {
+            const r = j.getBoundingClientRect();
+            return { x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top };
+          });
+          const chemin = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          chemin.setAttribute('class', g.dataset.projet === projetSurvole ? 'zone active' : 'zone');
+          chemin.setAttribute('d', cheminPoints(points));
+          chemin.dataset.projet = g.dataset.projet;
+          return chemin;
+        }),
+      );
+    };
+    let image = 0;
+    const redessiner = () => {
+      cancelAnimationFrame(image);
+      image = requestAnimationFrame(dessinerZones);
+    };
+    // Après la transition de rotation, à l'affichage de la vue 3D, au redimensionnement et au plein écran
+    // Seulement la transition du cube : celle d'un point survolé (agrandi) remonte aussi jusqu'ici
+    const cube = vue.querySelector<HTMLElement>('.cube')!;
+    cube.addEventListener('transitionend', (e) => { if (e.target === cube) redessiner(); });
+    document.getElementById('vue-3d')?.addEventListener('change', redessiner);
+    window.addEventListener('resize', redessiner);
+    document.addEventListener('fullscreenchange', redessiner);
+    const appliquer = () => {
+      vue.style.setProperty('--rx', `${rx}deg`);
+      vue.style.setProperty('--ry', `${ry}deg`);
+      vue.style.setProperty('--zoom', String(cam.k));
+      vue.style.setProperty('--tx', `${cam.tx}px`);
+      vue.style.setProperty('--ty', `${cam.ty}px`);
+      redessiner();
+    };
+    // Point de l'écran (par défaut le centre de la scène) en pixels depuis l'origine de la boîte, avant décalage
+    const depuisBoite = (x?: number, y?: number) => {
+      const s = scene.getBoundingClientRect();
+      return {
+        x: (x ?? s.left + s.width / 2) - s.left - scene.clientLeft - cube.offsetLeft,
+        y: (y ?? s.top + s.height / 2) - s.top - scene.clientTop - cube.offsetTop,
+      };
+    };
+    const zoom = (f: number, x?: number, y?: number) => {
+      cam = zoomer(cam, f, depuisBoite(x, y));
+      appliquer();
+    };
+    const bulle = vue.querySelector<HTMLElement>('.infobulle')!;
+    const montrer = (e: Event) => {
+      const jack = (e.target as Element).closest<HTMLElement>('.jack3d');
+      if (!jack) return;
+      const r = jack.getBoundingClientRect();
+      const s = scene.getBoundingClientRect();
+      bulle.textContent = jack.dataset.nom ?? '';
+      projetSurvole = jack.closest<HTMLElement>('.projet3d')?.dataset.projet;
+      for (const z of calque.querySelectorAll<SVGPathElement>('.zone')) z.classList.toggle('active', z.dataset.projet === projetSurvole);
+      bulle.hidden = false;
+      // À droite du point, ou à gauche s'il n'y a pas la place dans la scène
+      const droite = r.right - s.left + 6;
+      bulle.style.left = `${droite + bulle.offsetWidth > s.width ? r.left - s.left - bulle.offsetWidth - 6 : droite}px`;
+      bulle.style.top = `${r.top + r.height / 2 - s.top}px`;
+    };
+    const cacher = () => {
+      bulle.hidden = true;
+      projetSurvole = undefined;
+      for (const z of calque.querySelectorAll('.zone')) z.classList.remove('active');
+    };
+    scene.addEventListener('pointerover', montrer);
+    scene.addEventListener('focusin', montrer);
+    scene.addEventListener('pointerout', cacher);
+    scene.addEventListener('focusout', cacher);
+    let prise: { x: number; y: number; rx: number; ry: number; cam: Camera; deplacer: boolean } | null = null;
+    scene.addEventListener('pointerdown', (e) => {
+      if ((e.target as Element).closest('button')) return;
+      cacher();
+      prise = { x: e.clientX, y: e.clientY, rx, ry, cam, deplacer: e.shiftKey };
+      scene.setPointerCapture(e.pointerId);
+    });
+    scene.addEventListener('pointermove', (e) => {
+      if (!prise) return;
+      const dx = e.clientX - prise.x;
+      const dy = e.clientY - prise.y;
+      if (prise.deplacer) cam = { ...prise.cam, tx: prise.cam.tx + dx, ty: prise.cam.ty + dy };
+      else {
+        ry = prise.ry + dx * 0.4;
+        rx = incliner(prise.rx - dy * 0.4);
+      }
+      appliquer();
+    });
+    // Sans touche, la molette fait défiler la page ; Ctrl + molette = pincement du pavé tactile
+    scene.addEventListener('wheel', (e) => {
+      if (!(e.shiftKey || e.ctrlKey || document.fullscreenElement)) return;
+      e.preventDefault();
+      // Maj + molette arrive en défilement horizontal (deltaX) dans certains navigateurs ; en lignes, ~16 px
+      const d = (e.deltaY || e.deltaX) * (e.deltaMode ? 16 : 1);
+      zoom(Math.exp(-d * 0.002), e.clientX, e.clientY);
+    });
+    const lacher = () => { prise = null; };
+    scene.addEventListener('pointerup', lacher);
+    scene.addEventListener('pointercancel', lacher);
+    const PAS: Record<string, [number, number]> = { ArrowLeft: [0, -10], ArrowRight: [0, 10], ArrowUp: [-10, 0], ArrowDown: [10, 0] };
+    const ZOOM: Record<string, number> = { '+': 1.25, '=': 1.25, '-': 0.8 };
+    scene.addEventListener('keydown', (e) => {
+      const pas = PAS[e.key];
+      if ((!pas && !ZOOM[e.key]) || e.target !== scene) return;
+      e.preventDefault();
+      if (!pas) return zoom(ZOOM[e.key]);
+      if (e.shiftKey) cam = { ...cam, tx: cam.tx + pas[1] * 4, ty: cam.ty + pas[0] * 4 };
+      else {
+        rx = incliner(rx + pas[0]);
+        ry += pas[1];
+      }
+      appliquer();
+    });
+    for (const b of vue.querySelectorAll<HTMLElement>('[data-zoom]')) b.addEventListener('click', () => zoom(Number(b.dataset.zoom)));
+    vue.querySelector('.recentrer')?.addEventListener('click', () => {
+      ({ rx, ry } = DEPART_3D);
+      cam = centre;
+      appliquer();
+    });
+  }
+</script>

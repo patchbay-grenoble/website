@@ -57,10 +57,10 @@ test('présentation : 50 à 250 mots, barre d’outils minimale, pas de mode bru
 
 test('positions : liste d’au moins un point (libellé facultatif, curseurs 0-100), case zone, script du curseur chargé après Sveltia', async () => {
   const positions = champ('positions');
-  expect(positions).toMatchObject({ widget: 'list', min: 1, default: [{ x: 50, y: 50 }] });
+  expect(positions).toMatchObject({ widget: 'list', min: 1, default: [{ x: 50, y: 50, z: 50 }] });
   const sous = (nom: string) => positions.fields.find((f: any) => f.name === nom);
   expect(sous('label')).toMatchObject({ widget: 'string', required: false });
-  for (const nom of ['x', 'y']) expect(sous(nom)).toMatchObject({ widget: 'curseur', min: 0, max: 100, step: 1, default: 50 });
+  for (const nom of ['x', 'y', 'z']) expect(sous(nom)).toMatchObject({ widget: 'curseur', axe: nom, min: 0, max: 100, step: 1, default: 50 });
   expect(champ('x')).toBeUndefined();
   expect(champ('y')).toBeUndefined();
   expect(champ('zone')).toMatchObject({ widget: 'boolean', default: false });
@@ -68,22 +68,25 @@ test('positions : liste d’au moins un point (libellé facultatif, curseurs 0-1
   expect(page.indexOf('/admin/curseur.js')).toBeGreaterThan(page.indexOf('sveltia-cms.js'));
 });
 
-test('curseur : affiche la valeur, renvoie un entier, retombe sur la valeur par défaut', async () => {
+test('curseur : libellés des extrémités lus dans /axes.json, 0 et 100 sans eux ; valeur entière, défaut 50', async () => {
   let composant: any;
   const g = globalThis as any;
   g.CMS = { registerFieldType: (nom: string, c: any) => { if (nom === 'curseur') composant = c; } };
   g.createClass = (spec: any) => spec;
   g.h = (type: string, props: any, ...enfants: any[]) => ({ type, props, enfants });
+  g.fetch = async (url: string) => ({ ok: url === '/axes.json', json: async () => ({ z: { min: 'improvisé', max: 'préparé' } }) });
   await import(`${racine}public/admin/curseur.js`);
-  const champ = { get: (k: string, d: any) => ({ min: 0, max: 100, step: 1, default: 50 } as any)[k] ?? d };
+  const champ = { get: (k: string, d: any) => ({ axe: 'z', min: 0, max: 100, step: 1, default: 50 } as any)[k] ?? d };
   const recus: number[] = [];
-  const rendu = (value: any) => composant.render.call({ props: { field: champ, value, onChange: (v: number) => recus.push(v), forID: 'x' } });
-  const [curseur, sortie] = rendu(undefined).enfants;
-  expect(curseur.props).toMatchObject({ id: 'x', type: 'range', min: 0, max: 100, step: 1, value: 50 });
+  const rendu = (value: any, axes: any) => composant.render.call({ props: { field: champ, value, onChange: (v: number) => recus.push(v), forID: 'z' }, state: { axes } });
+  const [gauche, curseur, droite, sortie] = rendu(undefined, { z: { min: 'improvisé', max: 'préparé' } }).enfants;
+  expect([gauche.enfants[0], droite.enfants[0]]).toEqual(['improvisé', 'préparé']);
+  expect(curseur.props).toMatchObject({ id: 'z', type: 'range', min: 0, max: 100, step: 1, value: 50 });
   expect(sortie.enfants).toEqual([50]);
   curseur.props.onChange({ target: { value: '72' } });
   expect(recus).toEqual([72]);
-  expect(rendu(18).enfants[0].props.value).toBe(18);
+  const sans = rendu(18, null).enfants;
+  expect([sans[0].enfants[0], sans[2].enfants[0], sans[1].props.value]).toEqual(['0', '100', 18]);
 });
 
 test('profils : collection avec types multiples et présentation bornée comme les projets ; artistes choisis dans le projet', () => {
@@ -111,14 +114,26 @@ test('tags : collection de petits fichiers YAML, relation multiple sur les proje
   expect(config.slug).toMatchObject({ clean_accents: true });
 });
 
-test('formulaire projet : présentation juste après la phrase de présentation ; axes notés « ←→ »', () => {
+test('formulaire projet : présentation juste après la phrase de présentation ; curseurs titrés Axe 1, 2 et 3', () => {
   const noms = champsProjet.map((f) => f.name);
   expect(noms.indexOf('body')).toBe(noms.indexOf('tagline') + 1);
   const sous = (nom: string) => champ('positions').fields.find((f: any) => f.name === nom);
-  expect(sous('x').label).toBe('Expérimental ←→ dansant');
-  expect(sous('y').label).toBe('Dark ←→ chill');
+  expect(sous('x').label).toBe('Axe 1 (horizontal)');
+  expect(sous('y').label).toBe('Axe 2 (vertical)');
+  expect(sous('z').label).toBe('Axe 3 (3D)');
 });
 
 test('formulaire projet : le champ des artistes s’appelle « Artistes », comme sur le site', () => {
   expect(champ('artistes').label).toBe('Artistes');
+});
+
+test('réglages : « Axes de la carte » (src/data/axes.json), min et max pour x, y et z', () => {
+  const reglages = config.collections.find((c: any) => c.name === 'reglages');
+  const axes = reglages.files.find((f: any) => f.name === 'axes');
+  expect(axes).toMatchObject({ label: 'Axes de la carte', file: 'src/data/axes.json' });
+  for (const k of ['x', 'y', 'z']) {
+    const a = axes.fields.find((f: any) => f.name === k);
+    expect(a.widget, k).toBe('object');
+    expect(a.fields.map((f: any) => f.name), k).toEqual(['min', 'max']);
+  }
 });

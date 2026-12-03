@@ -1,6 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { cheminZone, pos } from '../lib/carte';
+import { AXES } from '../lib/axes';
+import '../styles/carte3d.css';
+import Carte3D from './Carte3D.astro';
 interface Props { projets: CollectionEntry<'projets'>[] }
 const { projets } = Astro.props;
 // Index unique sur toute la carte : ordre d'apparition et nom d'ancre CSS de chaque point
@@ -11,6 +14,14 @@ const groupes = projets.map((p) => ({
 }));
 ---
 <figure class="carte">
+  <div class="outils-carte">
+    <div class="bascule" role="radiogroup" aria-label="Affichage de la carte">
+      <input type="radio" name="vue-carte" id="vue-2d" checked><label for="vue-2d">2D</label>
+      <input type="radio" name="vue-carte" id="vue-3d"><label for="vue-3d">3D</label>
+    </div>
+    <!-- Affiché par le script si le navigateur gère le plein écran (pas l'iPhone, par exemple) -->
+    <button class="plein-ecran" type="button" aria-pressed="false" hidden>Plein écran</button>
+  </div>
   <div class="plan">
     <svg class="defs-carte" width="0" height="0" aria-hidden="true">
       <!-- Bord dessiné à la main, comme le câble du logo ; région en unités de la carte car une zone d'un seul point n'a pas de surface -->
@@ -21,10 +32,10 @@ const groupes = projets.map((p) => ({
     </svg>
     <span class="axe axe-x" aria-hidden="true"></span>
     <span class="axe axe-y" aria-hidden="true"></span>
-    <span class="lib lib-g">expérimental</span>
-    <span class="lib lib-d">dansant</span>
-    <span class="lib lib-h">chill</span>
-    <span class="lib lib-b">dark</span>
+    <span class="lib lib-g">{AXES.x.min}</span>
+    <span class="lib lib-d">{AXES.x.max}</span>
+    <span class="lib lib-h">{AXES.y.max}</span>
+    <span class="lib lib-b">{AXES.y.min}</span>
     {groupes.map(({ p, points }) => (
       <div class="projet-carte">
         {p.data.zone && (
@@ -53,5 +64,23 @@ const groupes = projets.map((p) => ({
       </div>
     ))}
   </div>
-  <figcaption>Chaque point est un projet du collectif, placé entre expérimental et dansant, dark et chill. Un projet peut avoir plusieurs points. Cliquez sur un point pour le découvrir.</figcaption>
+  <Carte3D projets={projets} />
+  <figcaption>
+    <span class="texte-2d">Chaque point est un projet du collectif ; un projet peut avoir plusieurs points. Cliquez sur un point pour le découvrir.</span>
+    <span class="texte-3d">Glissez ou utilisez les flèches pour tourner la vue, Maj + glisser pour la déplacer, Maj + molette ou les boutons + et − pour zoomer ; hauteur et couleur suivent l’axe {AXES.z.min} ←→ {AXES.z.max}. Cliquez sur un point pour ouvrir la fiche du projet.</span>
+  </figcaption>
 </figure>
+
+<script>
+  // Plein écran de la carte (2D et 3D)
+  for (const carte of document.querySelectorAll<HTMLElement>('.carte')) {
+    const bouton = carte.querySelector<HTMLButtonElement>('.plein-ecran');
+    if (!bouton || !document.fullscreenEnabled) continue;
+    bouton.hidden = false;
+    bouton.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : carte.requestFullscreen()));
+    document.addEventListener('fullscreenchange', () => {
+      // Même libellé dans les deux états ; aria-pressed (bouton rose) indique le plein écran
+      bouton.setAttribute('aria-pressed', String(document.fullscreenElement === carte));
+    });
+  }
+</script>
