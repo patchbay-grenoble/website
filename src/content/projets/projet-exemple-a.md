@@ -9,7 +9,7 @@ links:
     url: https://soundcloud.com/
   - label: Bandcamp
     url: https://bandcamp.com/
-membres:
+artistes:
   - profil-exemple-1
 tags: [experimental, ambient]
 flux: []

@@ -3,13 +3,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Pub from './Pub.astro';
 import { publicationsProjet } from '../lib/flux';
-import { membresDe } from '../lib/profils';
+import { artistesDe } from '../lib/profils';
 import { tagsDe } from '../lib/tags';
 interface Props { p: CollectionEntry<'projets'>; niveau?: 2 | 3 }
 const { p, niveau = 2 } = Astro.props;
 const { tagline, links } = p.data;
 const pubs = await publicationsProjet(p);
-const membres = membresDe(p, await getCollection('profils'));
+const artistes = artistesDe(p, await getCollection('profils'));
 const tags = tagsDe(p, await getCollection('tags'));
 const Titre = `h${niveau}`;
 ---
@@ -18,8 +18,8 @@ const Titre = `h${niveau}`;
     <ul class="badges">{tags.map((t) => <li><a href={`/tags/${t.id}/`}>{t.data.title}</a></li>)}</ul>
   )}
   {tagline && <p class="chapo">{tagline}</p>}
-  {membres.length > 0 && (
-    <p class="membres">Membres : {membres.map((m, i) => <>{i > 0 && ', '}<a href={`/profils/${m.id}/`}>{m.data.title}</a></>)}</p>
+  {artistes.length > 0 && (
+    <p class="artistes">{artistes.length > 1 ? 'Artistes' : 'Artiste'} : {artistes.map((m, i) => <>{i > 0 && ', '}<a href={`/profils/${m.id}/`}>{m.data.title}</a></>)}</p>
   )}
   <div class="corps" set:html={p.rendered?.html ?? ''} />
   {links.length > 0 && (

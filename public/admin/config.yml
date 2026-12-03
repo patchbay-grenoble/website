@@ -23,6 +23,15 @@ collections:
     fields:
       - { label: Nom, name: title, widget: string }
       - { label: Phrase de présentation, name: tagline, widget: string, required: false }
+      - label: Présentation
+        name: body
+        widget: markdown
+        hint: "De 50 à 250 mots. Gras, italique, liens et listes uniquement, pour que toutes les fiches se ressemblent."
+        # Nombre de mots approché : un tiret de liste compte comme un mot
+        pattern: ['^\s*(?:\S+\s+){49,249}\S+\s*$', "Entre 50 et 250 mots"]
+        buttons: [bold, italic, link, bulleted-list, numbered-list]
+        editor_components: []
+        modes: [rich_text]
       - label: Positions sur la carte
         name: positions
         widget: list
@@ -32,9 +41,9 @@ collections:
         hint: "Un point par facette du projet (par exemple un live ambient et un set club). Le libellé apparaît au survol du point."
         fields:
           - { label: Libellé, name: label, widget: string, required: false }
-          - { label: "Expérimental → dansant", name: x, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = expérimental, 100 = dansant" }
-          - { label: "Dark → chill", name: y, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = dark, 100 = chill" }
-      - { label: Membres, name: membres, widget: relation, collection: profils, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false, hint: "Profils des personnes qui font ce projet. Leur page listera ce projet." }
+          - { label: "Expérimental ←→ dansant", name: x, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = expérimental, 100 = dansant" }
+          - { label: "Dark ←→ chill", name: y, widget: curseur, min: 0, max: 100, step: 1, default: 50, hint: "0 = dark, 100 = chill" }
+      - { label: Artistes, name: artistes, widget: relation, collection: profils, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false, hint: "Profils des personnes qui font ce projet. Leur page listera ce projet." }
       - { label: Tags, name: tags, widget: relation, collection: tags, search_fields: [title], value_field: "{{slug}}", display_fields: [title], multiple: true, required: false, hint: "Tapez pour retrouver un tag existant, ou créez-en un avec le bouton « Ajouter un tag »." }
       - { label: Afficher une zone, name: zone, widget: boolean, default: false, hint: "Relie les points du projet par une zone colorée sur la carte (utile à partir de deux points)." }
       - label: Liens
@@ -51,15 +60,6 @@ collections:
         hint: "Adresse d’un profil ou d’un flux, une par ligne : chaîne YouTube, SoundCloud, Bandcamp (adresse en `.bandcamp.com`), Mixcloud, Mastodon, ou n’importe quel flux RSS ou Atom (blog, podcast…). Instagram et Facebook ne sont pas pris en charge."
         fields:
           - { label: URL, name: url, widget: string }
-      - label: Présentation
-        name: body
-        widget: markdown
-        hint: "De 50 à 250 mots. Gras, italique, liens et listes uniquement, pour que toutes les fiches se ressemblent."
-        # Nombre de mots approché : un tiret de liste compte comme un mot
-        pattern: ['^\s*(?:\S+\s+){49,249}\S+\s*$', "Entre 50 et 250 mots"]
-        buttons: [bold, italic, link, bulleted-list, numbered-list]
-        editor_components: []
-        modes: [rich_text]
 
   - name: profils
     label: Profils

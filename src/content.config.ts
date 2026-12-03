@@ -14,8 +14,8 @@ const projets = defineCollection({
     // Relie les positions du projet par une zone sur la carte
     zone: z.boolean().default(false),
     links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
-    // Identifiants (noms de fichier) des profils membres du projet ; un profil disparu est ignoré (voir lib/profils.ts)
-    membres: z.array(z.string()).default([]),
+    // Identifiants (noms de fichier) des profils des artistes du projet ; un profil disparu est ignoré (voir lib/profils.ts)
+    artistes: z.array(z.string()).default([]),
     // Identifiants des tags du projet (collection tags) ; un tag disparu est ignoré (voir lib/tags.ts)
     tags: z.array(z.string()).default([]),
     // Profils ou flux à suivre automatiquement (YouTube, SoundCloud, Mixcloud, Mastodon, blog…)

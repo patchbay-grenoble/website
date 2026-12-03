@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { projetsDe } from '../../lib/profils';
+import { slugType } from '../../lib/types-profil';
 
 export async function getStaticPaths() {
   const profils = await getCollection('profils');
@@ -9,13 +10,13 @@ export async function getStaticPaths() {
 }
 const { p } = Astro.props;
 const { title, types, tagline, links } = p.data;
-// Projets dont ce profil est membre (le lien n'est saisi que dans le projet)
+// Projets dont ce profil fait partie des artistes (le lien n'est saisi que dans le projet)
 const projets = projetsDe(p.id, await getCollection('projets')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'fr'));
 ---
 <Base title={title} description={tagline}>
   <article class="projet">
     <h1>{title}</h1>
-    <ul class="badges">{types.map((t) => <li>{t}</li>)}</ul>
+    <ul class="badges">{types.map((t) => <li><a href={`/types/${slugType(t)}/`}>{t}</a></li>)}</ul>
     {tagline && <p class="chapo">{tagline}</p>}
     <div class="corps" set:html={p.rendered?.html ?? ''} />
     {links.length > 0 && (

@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readdirSync } from 'node:fs';
+import { slugType, TYPES_PROFIL } from './lib/types-profil';
 
 // Vérifie la sortie du build (dist/) : lancer `bun run build` avant `bun test`
 const racine = new URL('../', import.meta.url).pathname;
@@ -53,17 +54,17 @@ test('carte : un bouton et une fiche par position, ids uniques, zone seulement s
   expect(accueil.match(/<path class="zone"/g)?.length ?? 0).toBe(projets.filter((p) => p.data.zone).length);
 });
 
-test('profils : une page par profil listant exactement ses projets ; membres liés dans les fiches projet', async () => {
+test('profils : une page par profil listant exactement ses projets ; artistes liés dans les fiches projet', async () => {
   const ids = readdirSync(`${racine}src/content/profils`).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
   expect(ids.length).toBeGreaterThan(0);
   for (const id of ids) {
     const page = await lire(`${dist}/profils/${id}/index.html`);
     expect(page, id).toContain('<h1>');
-    const attendus = projets.filter((p) => (p.data.membres ?? []).includes(id)).map((p) => p.slug).sort();
+    const attendus = projets.filter((p) => (p.data.artistes ?? []).includes(id)).map((p) => p.slug).sort();
     const listes = [...page.matchAll(/href="\/projets\/([^/"]+)\/"/g)].map((m) => m[1]).sort();
     expect(listes, id).toEqual(attendus);
   }
-  for (const p of projets) for (const m of p.data.membres ?? []) expect(accueil, `${p.slug} -> ${m}`).toContain(`href="/profils/${m}/"`);
+  for (const p of projets) for (const m of p.data.artistes ?? []) expect(accueil, `${p.slug} -> ${m}`).toContain(`href="/profils/${m}/"`);
 });
 
 test('tags : une page par tag listant exactement ses projets ; badges liés dans les fiches projet', async () => {
@@ -94,4 +95,31 @@ test('contact : fenêtre avec le formulaire du contrat (mêmes champs et sujets 
 test('contact dans le menu : lien /#contact vers le bouton du formulaire (cible de l’ancre, même sans JavaScript)', () => {
   expect(accueil).toContain('href="/#contact"');
   expect(accueil).toMatch(/<button[^>]*id="contact"[^>]*commandfor="modale-contact"/);
+});
+
+test('fiche projet : « Artiste : » au singulier, « Artistes : » au pluriel', () => {
+  for (const p of projets.filter((x) => (x.data.artistes ?? []).length > 0)) {
+    const fenetre = accueil.match(new RegExp(`<dialog[^>]*id="fiche-${p.slug}"[\\s\\S]*?</dialog>`))?.[0] ?? '';
+    expect(fenetre, p.slug).toContain(p.data.artistes.length > 1 ? 'Artistes :' : 'Artiste :');
+    expect(fenetre, p.slug).not.toContain('Membres :');
+  }
+});
+
+test('types de profil : badges liés sur les profils, une page par type listant exactement ses profils', async () => {
+  const profils = await Promise.all(
+    readdirSync(`${racine}src/content/profils`).filter((f) => f.endsWith('.md')).map(async (f) => {
+      const md = await Bun.file(`${racine}src/content/profils/${f}`).text();
+      return { id: f.slice(0, -3), data: Bun.YAML.parse(md.split('---')[1]) as any };
+    }),
+  );
+  for (const t of TYPES_PROFIL) {
+    const page = await lire(`${dist}/types/${slugType(t)}/index.html`);
+    expect(page, t).toContain('<h1>');
+    const attendus = profils.filter((p) => p.data.types.includes(t)).map((p) => p.id).sort();
+    expect([...page.matchAll(/href="\/profils\/([^/"]+)\/"/g)].map((m) => m[1]).sort(), t).toEqual(attendus);
+  }
+  for (const p of profils) {
+    const page = await lire(`${dist}/profils/${p.id}/index.html`);
+    for (const t of p.data.types) expect(page, `${p.id} -> ${t}`).toContain(`href="/types/${slugType(t)}/"`);
+  }
 });

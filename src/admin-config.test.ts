@@ -86,7 +86,7 @@ test('curseur : affiche la valeur, renvoie un entier, retombe sur la valeur par 
   expect(rendu(18).enfants[0].props.value).toBe(18);
 });
 
-test('profils : collection avec types multiples et présentation bornée comme les projets ; membres choisis dans le projet', () => {
+test('profils : collection avec types multiples et présentation bornée comme les projets ; artistes choisis dans le projet', () => {
   const profils = config.collections.find((c: any) => c.name === 'profils');
   expect(profils).toMatchObject({ folder: 'src/content/profils', create: true });
   const f = (nom: string) => profils.fields.find((x: any) => x.name === nom);
@@ -100,7 +100,7 @@ test('profils : collection avec types multiples et présentation bornée comme l
   });
   const { pattern, buttons, editor_components, modes } = champ('body');
   expect(f('body')).toMatchObject({ widget: 'markdown', pattern, buttons, editor_components, modes });
-  expect(champ('membres')).toMatchObject({ widget: 'relation', collection: 'profils', multiple: true, required: false, value_field: '{{slug}}' });
+  expect(champ('artistes')).toMatchObject({ widget: 'relation', collection: 'profils', multiple: true, required: false, value_field: '{{slug}}' });
 });
 
 test('tags : collection de petits fichiers YAML, relation multiple sur les projets, slugs sans accents', () => {
@@ -109,4 +109,16 @@ test('tags : collection de petits fichiers YAML, relation multiple sur les proje
   expect(tags.fields.map((f: any) => f.name)).toEqual(['title']);
   expect(champ('tags')).toMatchObject({ widget: 'relation', collection: 'tags', multiple: true, required: false, value_field: '{{slug}}' });
   expect(config.slug).toMatchObject({ clean_accents: true });
+});
+
+test('formulaire projet : présentation juste après la phrase de présentation ; axes notés « ←→ »', () => {
+  const noms = champsProjet.map((f) => f.name);
+  expect(noms.indexOf('body')).toBe(noms.indexOf('tagline') + 1);
+  const sous = (nom: string) => champ('positions').fields.find((f: any) => f.name === nom);
+  expect(sous('x').label).toBe('Expérimental ←→ dansant');
+  expect(sous('y').label).toBe('Dark ←→ chill');
+});
+
+test('formulaire projet : le champ des artistes s’appelle « Artistes », comme sur le site', () => {
+  expect(champ('artistes').label).toBe('Artistes');
 });

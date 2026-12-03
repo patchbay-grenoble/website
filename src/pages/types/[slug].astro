@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { slugType, TYPES_PROFIL } from '../../lib/types-profil';
+
+// Une page par type de la liste fixe, même sans profil, pour que les liens partagés restent valides
+export function getStaticPaths() {
+  return TYPES_PROFIL.map((type) => ({ params: { slug: slugType(type) }, props: { type } }));
+}
+const { type } = Astro.props;
+const profils = (await getCollection('profils'))
+  .filter((p) => p.data.types.includes(type))
+  .sort((a, b) => a.data.title.localeCompare(b.data.title, 'fr'));
+---
+<Base title={type} description={`Les profils « ${type} » du collectif Patchbay.`}>
+  <article class="projet">
+    <h1>{type}</h1>
+    {profils.length > 0
+      ? <ul class="liens-projet">{profils.map((p) => <li><a href={`/profils/${p.id}/`}>{p.data.title}</a>{p.data.tagline && <> : {p.data.tagline}</>}</li>)}</ul>
+      : <p>Aucun profil pour l’instant.</p>}
+    <p><a href="/#carte">← Retour à la carte</a></p>
+  </article>
+</Base>
