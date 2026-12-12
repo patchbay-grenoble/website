@@ -3,11 +3,11 @@ import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { projetsDe } from '../../lib/profils';
 import { resume } from '../../lib/phrases';
-import { slugType } from '../../lib/types-profil';
+import { adresse, slugifier } from '../../lib/adresse';
 
 export async function getStaticPaths() {
   const profils = await getCollection('profils');
-  return profils.map((p) => ({ params: { slug: p.id }, props: { p } }));
+  return profils.map((p) => ({ params: { slug: adresse(p) }, props: { p } }));
 }
 const { p } = Astro.props;
 const { title, types, tagline, links } = p.data;
@@ -17,7 +17,7 @@ const projets = projetsDe(p.id, await getCollection('projets')).sort((a, b) => a
 <Base title={title} description={tagline}>
   <article class="projet">
     <h1>{title}</h1>
-    <ul class="badges">{types.map((t) => <li><a href={`/types/${slugType(t)}/`}>{t}</a></li>)}</ul>
+    <ul class="badges">{types.map((t) => <li><a href={`/types/${slugifier(t)}/`}>{t}</a></li>)}</ul>
     {tagline && <p class="chapo">{tagline}</p>}
     <div class="corps" set:html={p.rendered?.html ?? ''} />
     {links.length > 0 && (
@@ -27,7 +27,7 @@ const projets = projetsDe(p.id, await getCollection('projets')).sort((a, b) => a
       <section>
         <h2>Projets</h2>
         <ul class="liens-projet">
-          {projets.map((j) => <li><a href={`/projets/${j.id}/`}>{j.data.title}</a>{resume(j.data.positions) && <> : {resume(j.data.positions)}</>}</li>)}
+          {projets.map((j) => <li><a href={`/projets/${adresse(j)}/`}>{j.data.title}</a>{resume(j.data.positions) && <> : {resume(j.data.positions)}</>}</li>)}
         </ul>
       </section>
     )}

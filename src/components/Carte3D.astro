@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { AXES } from '../lib/axes';
+import { adresse } from '../lib/adresse';
 interface Props { projets: CollectionEntry<'projets'>[] }
 const { projets } = Astro.props;
 ---
@@ -26,7 +27,7 @@ const { projets } = Astro.props;
               <span class="ombre ombre-fond" aria-hidden="true"></span>
               <span class="ombre ombre-cote" aria-hidden="true"></span>
               <div class="point3d">
-                <button class="jack3d" type="button" command="show-modal" commandfor={`fiche-${p.id}`} aria-label={q.label ? `${p.data.title}, ${q.label}` : p.data.title} data-nom={q.label ? `${p.data.title} · ${q.label}` : p.data.title}></button>
+                <button class="jack3d" type="button" command="show-modal" commandfor={`fiche-${adresse(p)}`} aria-label={q.label ? `${p.data.title}, ${q.label}` : p.data.title} data-nom={q.label ? `${p.data.title} · ${q.label}` : p.data.title}></button>
               </div>
             </div>
           ))}

@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import site from '../data/site.json';
+import { adresse } from './adresse';
 import { cle, estBandcamp, estFlux, hote, http, idSoundcloud, lireFlux, sortieBandcamp, sortiesBandcamp, texte, trouverFlux, type Brut } from './flux-parse';
 
 export type Publication = {
@@ -7,7 +8,7 @@ export type Publication = {
   url: string;
   date: Date;
   source: string;
-  projet?: { id: string; nom: string };
+  projet?: { adresse: string; nom: string };
   compte?: string;
 };
 
@@ -114,7 +115,7 @@ const dedoublonner = (l: Publication[]) => {
 
 export async function publicationsProjet(p: CollectionEntry<'projets'>, max = 6): Promise<Publication[]> {
   const listes = await Promise.all(p.data.flux.map((f) => charger(f.url)));
-  const projet = { id: p.id, nom: p.data.title };
+  const projet = { adresse: adresse(p), nom: p.data.title };
   return dedoublonner(listes.flat().map((i) => ({ ...i, projet }))).sort(recent).slice(0, max);
 }
 
@@ -124,8 +125,8 @@ export async function fil(max = 40): Promise<Publication[]> {
   const projets = await getCollection('projets');
   const propres = (await Promise.all(projets.map((p) => publicationsProjet(p, 10)))).flat();
 
-  const connus = new Map<string, { id: string; nom: string }>();
-  for (const p of projets) for (const f of p.data.flux) connus.set(cle(f.url), { id: p.id, nom: p.data.title });
+  const connus = new Map<string, { adresse: string; nom: string }>();
+  for (const p of projets) for (const f of p.data.flux) connus.set(cle(f.url), { adresse: adresse(p), nom: p.data.title });
 
   const tag = String(site.hashtag ?? '').trim().replace(/^#/, '');
   const inconnus = new Set<string>();

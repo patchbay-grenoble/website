@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { cheminZone, pos } from '../lib/carte';
 import { AXES } from '../lib/axes';
+import { adresse } from '../lib/adresse';
 import '../styles/carte3d.css';
 import Carte3D from './Carte3D.astro';
 interface Props { projets: CollectionEntry<'projets'>[] }
@@ -57,7 +58,7 @@ const groupes = projets.map((p) => ({
               {p.data.links.length > 0 && (
                 <ul class="pop-liens">{p.data.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
               )}
-              <button class="pop-fiche" type="button" command="show-modal" commandfor={`fiche-${p.id}`}>Voir la fiche du projet</button>
+              <button class="pop-fiche" type="button" command="show-modal" commandfor={`fiche-${adresse(p)}`}>Voir la fiche du projet</button>
             </div>
           </div>
         ))}

@@ -3,10 +3,11 @@ import Base from '../../layouts/Base.astro';
 import FicheProjet from '../../components/FicheProjet.astro';
 import { getCollection } from 'astro:content';
 import { resume } from '../../lib/phrases';
+import { adresse } from '../../lib/adresse';
 
 export async function getStaticPaths() {
   const projets = await getCollection('projets');
-  return projets.map((p) => ({ params: { slug: p.id }, props: { p } }));
+  return projets.map((p) => ({ params: { slug: adresse(p) }, props: { p } }));
 }
 const { p } = Astro.props;
 ---

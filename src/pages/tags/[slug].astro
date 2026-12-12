@@ -3,10 +3,11 @@ import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { projetsDuTag } from '../../lib/tags';
 import { resume } from '../../lib/phrases';
+import { adresse } from '../../lib/adresse';
 
 export async function getStaticPaths() {
   const tags = await getCollection('tags');
-  return tags.map((t) => ({ params: { slug: t.id }, props: { t } }));
+  return tags.map((t) => ({ params: { slug: adresse(t) }, props: { t } }));
 }
 const { t } = Astro.props;
 const projets = projetsDuTag(t.id, await getCollection('projets')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'fr'));
@@ -15,7 +16,7 @@ const projets = projetsDuTag(t.id, await getCollection('projets')).sort((a, b) =
   <article class="projet">
     <h1>Tag : {t.data.title}</h1>
     {projets.length > 0
-      ? <ul class="liens-projet">{projets.map((j) => <li><a href={`/projets/${j.id}/`}>{j.data.title}</a>{resume(j.data.positions) && <> : {resume(j.data.positions)}</>}</li>)}</ul>
+      ? <ul class="liens-projet">{projets.map((j) => <li><a href={`/projets/${adresse(j)}/`}>{j.data.title}</a>{resume(j.data.positions) && <> : {resume(j.data.positions)}</>}</li>)}</ul>
       : <p>Aucun projet pour l’instant.</p>}
     <p><a href="/#carte">← Retour à la carte</a></p>
   </article>

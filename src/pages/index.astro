@@ -8,6 +8,7 @@ import Pub from '../components/Pub.astro';
 import { getCollection } from 'astro:content';
 import { evenements } from '../lib/events';
 import { fil } from '../lib/flux';
+import { adresse } from '../lib/adresse';
 import site from '../data/site.json';
 import contact from '../data/contact.json';
 
@@ -37,7 +38,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
     <p class="chapo chapo-ligne">De l’expérimental au dansant, du dark au chill : où se situent les projets du collectif.</p>
     <Carte projets={projets} />
     {projets.map((p) => (
-      <Modale id={`fiche-${p.id}`} titre={p.data.title}>
+      <Modale id={`fiche-${adresse(p)}`} titre={p.data.title}>
         <FicheProjet p={p} niveau={3} />
       </Modale>
     ))}
