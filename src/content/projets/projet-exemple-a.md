@@ -8,6 +8,7 @@ positions:
     z: 100
 artistes:
   - profil-exemple-1
+  - ir
 tags:
   - experimental
   - ambient
