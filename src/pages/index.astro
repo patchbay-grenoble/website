@@ -59,7 +59,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
 
   <section id="flux">
     <h2>Flux</h2>
-    <p class="chapo">Les dernières sorties et publications des projets, rassemblées automatiquement.</p>
+    <p class="chapo">Les dernières sorties et publications des projets.</p>
     {items.length > 0
       ? <ul class="evts">{items.slice(0, APERCU).map((x) => <Pub p={x} />)}</ul>
       : <p>Rien pour l’instant. Ajoutez l’adresse d’un profil (YouTube, SoundCloud, Mixcloud, Mastodon…) dans la fiche d’un projet pour que ses publications apparaissent ici.</p>}

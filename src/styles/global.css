@@ -741,6 +741,109 @@ button.bouton {
   font-weight: 700;
 }
 
+/* Source d'une publication, entre crochets comme le type d'un événement */
+.source::before {
+  content: "[";
+}
+
+.source::after {
+  content: "]";
+}
+
+/* Dernières publications d'un projet : une prise par publication, chacune reliée à la suivante par un câble */
+.pubs {
+  --x: 1.2rem;
+  --y: 1.45rem;
+}
+
+.pubs .evt {
+  position: relative;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "quand meta" "titre titre";
+  align-items: baseline;
+  gap: 0 0.9rem;
+  padding: 0.8rem 0 0.8rem 2.8rem;
+  border: 0;
+}
+
+.pubs .evt > div {
+  display: contents;
+}
+
+.pubs .quand {
+  grid-area: quand;
+  color: var(--discret);
+  font-size: 0.85rem;
+}
+
+.pubs .meta {
+  grid-area: meta;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.pubs h3 {
+  grid-area: titre;
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+}
+
+/* Toute la ligne ouvre la publication */
+.pubs h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.pubs .source {
+  padding: 0 0.45rem;
+  border: 1.5px solid var(--trait);
+  border-radius: 3px 8px 4px 7px;
+}
+
+.pubs .source::before,
+.pubs .source::after {
+  content: none;
+}
+
+/* Prise dessinée comme les points de la carte, allumée au survol */
+.pubs .evt::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--x) - 0.55rem);
+  top: calc(var(--y) - 0.55rem);
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--trou, var(--panneau)) 0 27%, var(--texte) 30%);
+}
+
+.pubs .evt:is(:hover, :has(:focus-visible))::before {
+  --trou: var(--rose);
+  transform: scale(1.3);
+  box-shadow: 0 0 0 3px var(--rose);
+}
+
+/* Câble qui pend vers la gauche jusqu'à la prise suivante */
+.pubs .evt:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--x) - 0.9rem);
+  top: var(--y);
+  width: 0.9rem;
+  height: 100%;
+  border: 3px solid var(--rose);
+  border-right: 0;
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pubs .evt::before {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+  }
+}
+
 .corps p {
   max-width: 62ch;
   margin: 0 0 1em;

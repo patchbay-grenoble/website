@@ -8,7 +8,7 @@ const { p, avecProjet = true } = Astro.props;
   <div>
     <h3><a href={p.url} rel="nofollow noopener">{p.titre}</a></h3>
     <p class="meta">
-      {avecProjet && p.projet && <><a href={`/projets/${p.projet.adresse}/`}>{p.projet.nom}</a>{' '}</>}[{p.source}]
+      {avecProjet && p.projet && <><a href={`/projets/${p.projet.adresse}/`}>{p.projet.nom}</a>{' '}</>}<span class="source">{p.source}</span>
     </p>
   </div>
 </li>
