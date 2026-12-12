@@ -247,12 +247,12 @@ img {
   transform: none;
 }
 
-/* Le dessin occupe y 39-196 du cadre 420x220 : fenêtre y 35-200, soit 35 / (220 - 165) = 64 % */
+/* Le dessin occupe y 45-171 du cadre 420x216 : fenêtre y 40-176, soit 40 / (216 - 136) = 50 % */
 .logo img {
   width: min(34rem, 100%);
-  aspect-ratio: 420 / 165;
+  aspect-ratio: 420 / 136;
   object-fit: cover;
-  object-position: 50% 64%;
+  object-position: 50% 50%;
 }
 
 .hero .chapo {

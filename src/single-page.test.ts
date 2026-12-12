@@ -182,8 +182,8 @@ test('thème : bouton clair/sombre dans l’en-tête, choix appliqué avant l’
     expect(page).toContain('avatar-small-light-transparent.svg');
     expect(page).toContain('avatar-small-dark-transparent.svg');
   }
-  expect(accueil).toContain('patchbay-transparent-black.svg');
-  expect(accueil).toContain('patchbay-transparent-white.svg');
+  expect(accueil).toContain('patchbay-torsade-transparent-black.svg');
+  expect(accueil).toContain('patchbay-torsade-transparent-white.svg');
 });
 
 test('flux : aperçu varié, une publication par projet tant qu’il reste des projets à montrer', () => {
