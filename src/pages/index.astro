@@ -75,12 +75,16 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
 
   <section id="collectif" class="texte">
     <h2>Le collectif</h2>
-    <p>Patchbay est une vitrine commune. Elle s’appuie sur ce que chacun·e porte déjà (micro-labels, collectifs, associations) pour monter des soirées à plusieurs projets, des sessions, des ateliers et une compilation.</p>
-    <p>Vous faites de la musique électronique live à Grenoble, ou vous programmez un lieu ? Écrivez-nous.</p>
-    <p>
-      {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <span>Les coordonnées arrivent bientôt.</span>}
-      {site.instagram && <> Retrouvez-nous aussi sur <a href={site.instagram}>Instagram</a>.</>}
-    </p>
+    <p>Patchbay relie des artistes de musique électronique live à Grenoble, de l’expérimental au dansant. Leur point commun : une musique jouée en direct, aux machines, au modulaire ou à l’ordinateur.</p>
+    <p>Vous aimez ces musiques ? Retrouvez-les en soirée à plusieurs projets, en happening dans des lieux inattendus, en atelier, et bientôt sur une compilation. Les dates sont dans l’<a href="#agenda">agenda</a>.</p>
+    <p>Vous programmez un lieu ou un festival ? La <a href="#carte">cartographie</a> montre l’éventail des projets, et nous composons avec vous un plateau à plusieurs.</p>
+    <p>Vous jouez de la musique électronique live ? Écrivez-nous pour échanger, bricoler et monter des dates ensemble.</p>
+    {(site.email || site.instagram) && (
+      <p>
+        {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+        {site.instagram && <> Retrouvez-nous aussi sur <a href={site.instagram}>Instagram</a>.</>}
+      </p>
+    )}
     <p class="liens">
       <button class="bouton" type="button" command="show-modal" commandfor="modale-collectif">En savoir plus</button>
       <button id="contact" class="bouton" type="button" command="show-modal" commandfor="modale-contact">Écrire au collectif</button>
