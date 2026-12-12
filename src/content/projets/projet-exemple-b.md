@@ -4,11 +4,11 @@ tagline: À remplacer par un vrai projet du collectif
 positions:
   - label: Techno
     x: 80
-    'y': 15
+    'y': 85
     z: 75
   - label: House
-    x: 65
-    'y': 90
+    x: 70
+    'y': 20
     z: 50
 artistes:
   - ferloch
