@@ -7,7 +7,6 @@ positions:
     'y': 6
     z: 100
 artistes:
-  - profil-exemple-1
   - ir
 tags:
   - experimental
