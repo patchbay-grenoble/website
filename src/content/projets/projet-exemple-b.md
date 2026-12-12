@@ -1,12 +1,33 @@
 ---
-title: Projet exemple B
+title: Ferloch (Live)
 tagline: À remplacer par un vrai projet du collectif
 positions:
-  - { x: 82, y: 30, z: 75 }
+  - label: Techno
+    x: 80
+    'y': 15
+    z: 75
+  - label: House
+    x: 65
+    'y': 90
+    z: 50
+artistes:
+  - ferloch
+tags:
+  - techno
+  - dawless
+zone: false
 links:
-  - { label: Instagram, url: "https://www.instagram.com/" }
-  - { label: SoundCloud, url: "https://soundcloud.com/" }
-tags: [techno]
-flux: []
+  - label: Instagram
+    url: https://www.instagram.com/ferlochmusic/
+  - label: SoundCloud
+    url: https://soundcloud.com/ferlochmusic
+  - label: Youtube
+    url: https://www.youtube.com/channel/UCnG0CfBZ2u17qdmIA227_ow
+  - label: Website
+    url: snd.click/btqn
+flux:
+  - url: https://soundcloud.com/ferlochmusic
+  - url: https://www.youtube.com/channel/UCnG0CfBZ2u17qdmIA227_ow
 ---
-Texte de présentation du projet.
+
+Texte de présentation du projet. Texte de présentation du projet. Texte de présentation du projet. Texte de présentation du projet. Texte de présentation du projet. Texte de présentation du projet. Texte de présentation du projet. Texte de présentation du projet. Texte de présentation du projet. Texte de présentation du projet.
