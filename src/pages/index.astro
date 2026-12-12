@@ -90,13 +90,10 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
     )}
     <p class="liens">
       <button class="bouton" type="button" command="show-modal" commandfor="modale-collectif">En savoir plus</button>
-      <button id="contact" class="bouton" type="button" command="show-modal" commandfor="modale-contact">Écrire au collectif</button>
+      <button class="bouton" type="button" command="show-modal" commandfor="contact">Écrire au collectif</button>
     </p>
     <Modale id="modale-collectif" titre="Le collectif">
       <p>Patchbay réunit des artistes et des projets de musiques électroniques live à Grenoble, des esthétiques expérimentales et du sound-art jusqu’aux formats très dansants. Le nom vient du studio : c’est l’endroit où l’on branche les choses les unes aux autres.</p>
-      <p>Le collectif est une étiquette et une vitrine. Il s’appuie sur l’existant sans le remplacer, et se définira peu à peu par les actions qu’il mène.</p>
-      <h3>Qui peut en faire partie ?</h3>
-      <p>Il n’y a pas de sélection artistique. Le critère est le live : machines ou ordinateur, PureData, SuperCollider, Faust et autres, tant que la musique se joue sur le moment plutôt que d’être entièrement produite en amont. Des DJ sets peuvent aussi trouver leur place dans les soirées que nous programmons.</p>
       <h3>Ce que nous faisons</h3>
       <ul>
         <li>Des dates et des sessions live : soirées à plusieurs projets, formats longs, petits happenings dans des lieux inattendus.</li>
@@ -105,7 +102,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
         <li>Des ateliers DIY : soudure en commun, hacking, prototypage de modules et d’instruments.</li>
       </ul>
     </Modale>
-    <Modale id="modale-contact" titre="Écrire au collectif">
+    <Modale id="contact" titre="Écrire au collectif">
       <form class="contact" action={contact.worker} method="post" data-cle={contact.turnstile}>
         <p><label for="contact-nom">Nom</label><input id="contact-nom" name="nom" type="text" required maxlength="100" autocomplete="name"></p>
         <p><label for="contact-email">E-mail</label><input id="contact-email" name="email" type="email" required maxlength="200" autocomplete="email"></p>
@@ -132,7 +129,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
     if (ouverte instanceof HTMLDialogElement) ouverte.showModal();
 
     // Contact : Turnstile (Cloudflare) chargé seulement à l'ouverture de la fenêtre, puis envoi au Worker
-    const fenetreContact = document.getElementById('modale-contact');
+    const fenetreContact = document.getElementById('contact');
     const formulaire = fenetreContact?.querySelector('form');
     let widget;
     const chargerTurnstile = () => {
@@ -141,7 +138,8 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
       document.head.append(Object.assign(document.createElement('script'), { id: 'turnstile-api', async: true, src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad' }));
     };
     fenetreContact?.addEventListener('command', (e) => { if (e.command === 'show-modal') chargerTurnstile(); });
-    // Lien « contact » du menu (/#contact, depuis n'importe quelle page) : ouvre la fenêtre ; sans JavaScript, l'ancre mène au bouton
+    // Lien « contact » du menu (/#contact, depuis n'importe quelle page) : ouvre la fenêtre. L'ancre est la fenêtre
+    // elle-même : fermée, elle n'est pas affichée, donc le navigateur ne fait pas défiler la page jusqu'à la section
     const surAncre = () => {
       if (location.hash !== '#contact' || !fenetreContact || fenetreContact.open) return;
       chargerTurnstile();

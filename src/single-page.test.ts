@@ -89,8 +89,8 @@ test('tags : une page par tag listant exactement ses projets ; badges liés dans
 
 test('contact : fenêtre avec le formulaire du contrat (mêmes champs et sujets que le Worker), Turnstile non chargé d’avance', async () => {
   const contact = JSON.parse(await Bun.file(`${racine}src/data/contact.json`).text());
-  const fenetre = accueil.match(/<dialog[^>]*id="modale-contact"[\s\S]*?<\/dialog>/)?.[0] ?? '';
-  expect(accueil).toContain('commandfor="modale-contact"');
+  const fenetre = accueil.match(/<dialog[^>]*id="contact"[\s\S]*?<\/dialog>/)?.[0] ?? '';
+  expect(accueil).toContain('commandfor="contact"');
   expect(fenetre).toContain(`action="${contact.worker}"`);
   expect(fenetre).toContain(`data-cle="${contact.turnstile}"`);
   for (const nom of ['nom', 'email', 'sujet', 'message', 'site_web']) expect(fenetre, nom).toContain(`name="${nom}"`);
@@ -99,9 +99,10 @@ test('contact : fenêtre avec le formulaire du contrat (mêmes champs et sujets 
   expect(accueil).not.toMatch(/<script[^>]+src="https:\/\/challenges\.cloudflare\.com/);
 });
 
-test('contact dans le menu : lien /#contact vers le bouton du formulaire (cible de l’ancre, même sans JavaScript)', () => {
+test('contact dans le menu : lien /#contact vers la fenêtre elle-même (pas vers un élément de la page, qui la ferait défiler)', () => {
   expect(accueil).toContain('href="/#contact"');
-  expect(accueil).toMatch(/<button[^>]*id="contact"[^>]*commandfor="modale-contact"/);
+  expect(accueil).toMatch(/<dialog[^>]*id="contact"/);
+  expect(accueil.match(/ id="contact"/g)?.length).toBe(1);
 });
 
 test('fiche projet : « Artiste : » au singulier, « Artistes : » au pluriel', () => {
