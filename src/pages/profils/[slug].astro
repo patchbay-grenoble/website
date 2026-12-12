@@ -18,7 +18,6 @@ const projets = projetsDe(p.id, await getCollection('projets')).sort((a, b) => a
   <article class="projet">
     <h1>{title}</h1>
     <ul class="badges">{types.map((t) => <li><a href={`/types/${slugifier(t)}/`}>{t}</a></li>)}</ul>
-    {tagline && <p class="chapo">{tagline}</p>}
     <div class="corps" set:html={p.rendered?.html ?? ''} />
     {links.length > 0 && (
       <ul class="liens-projet">{links.map((l) => <li><a href={l.url} target="_blank">{l.label}</a></li>)}</ul>

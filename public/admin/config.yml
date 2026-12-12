@@ -72,7 +72,7 @@ collections:
     fields:
       - { label: Nom, name: title, widget: string }
       - { label: Types, name: types, widget: select, multiple: true, min: 1, options: [Artiste, Ingé son, Photographe, Vidéaste, Graphiste, Technicien·ne lumière, Autre] }
-      - { label: Phrase de présentation, name: tagline, widget: string, required: false }
+      - { label: Phrase de présentation, name: tagline, widget: string, required: false, hint: "Affichée à côté du nom dans les listes de profils (pages des types). La page du profil montre la Présentation." }
       - label: Liens
         name: links
         widget: list

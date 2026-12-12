@@ -67,6 +67,8 @@ test('profils : une page par profil listant exactement ses projets ; artistes li
   expect(profils.length).toBeGreaterThan(0);
   for (const { slug: id, adresse: a } of profils) {
     const page = await lire(`${dist}/profils/${a}/index.html`);
+    // La phrase de présentation reste dans les listes : la page montre la Présentation
+    expect(page, id).not.toContain('class="chapo"');
     expect(page, id).toContain('<h1>');
     const attendus = projets.filter((p) => (p.data.artistes ?? []).includes(id)).map((p) => p.adresse).sort();
     const listes = [...page.matchAll(/href="\/projets\/([^/"]+)\/"/g)].map((m) => m[1]).sort();
