@@ -1,8 +1,8 @@
 ---
 title: IR_live
-tagline: Live Techno(s)
 positions:
   - label: ''
+    tagline: Live Techno(s)
     x: 57
     'y': 6
     z: 100

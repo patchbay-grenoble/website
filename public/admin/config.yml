@@ -22,7 +22,6 @@ collections:
     create: true
     fields:
       - { label: Nom, name: title, widget: string }
-      - { label: Phrase de présentation, name: tagline, widget: string, required: false }
       - label: Présentation
         name: body
         widget: markdown
@@ -41,6 +40,7 @@ collections:
         hint: "Un point par facette du projet (par exemple un live ambient et un set club). Le libellé apparaît au survol du point. Les noms des axes se règlent dans Réglages > Axes de la carte."
         fields:
           - { label: Libellé, name: label, widget: string, required: false }
+          - { label: Phrase de présentation, name: tagline, widget: string, required: false, hint: "Une phrase sur cette facette du projet : affichée au clic sur le point et en tête de la fiche." }
           - { label: "Axe 1 (horizontal)", name: x, widget: curseur, axe: x, min: 0, max: 100, step: 1, default: 50 }
           - { label: "Axe 2 (vertical)", name: y, widget: curseur, axe: y, min: 0, max: 100, step: 1, default: 50 }
           - { label: "Axe 3 (3D)", name: z, widget: curseur, axe: z, min: 0, max: 100, step: 1, default: 50, hint: "Hauteur dans la vue 3D, et couleur du point." }

@@ -1,12 +1,13 @@
 ---
 title: Ferloch (Live)
-tagline: À remplacer par un vrai projet du collectif
 positions:
   - label: Techno
+    tagline: À remplacer par un vrai projet du collectif
     x: 80
     'y': 85
     z: 75
   - label: House
+    tagline: À remplacer par un vrai projet du collectif
     x: 75
     'y': 20
     z: 50

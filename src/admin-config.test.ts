@@ -119,9 +119,11 @@ test('tags : collection de petits fichiers YAML, relation multiple sur les proje
   expect(config.slug).toMatchObject({ clean_accents: true });
 });
 
-test('formulaire projet : présentation juste après la phrase de présentation ; curseurs titrés Axe 1, 2 et 3', () => {
+test('formulaire projet : présentation juste après le nom, une phrase de présentation par position ; curseurs titrés Axe 1, 2 et 3', () => {
   const noms = champsProjet.map((f) => f.name);
-  expect(noms.indexOf('body')).toBe(noms.indexOf('tagline') + 1);
+  expect(noms.indexOf('body')).toBe(noms.indexOf('title') + 1);
+  expect(noms).not.toContain('tagline');
+  expect(champ('positions').fields.map((f: any) => f.name)).toEqual(['label', 'tagline', 'x', 'y', 'z']);
   const sous = (nom: string) => champ('positions').fields.find((f: any) => f.name === nom);
   expect(sous('x').label).toBe('Axe 1 (horizontal)');
   expect(sous('y').label).toBe('Axe 2 (vertical)');

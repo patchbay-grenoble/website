@@ -7,31 +7,40 @@ const https = z.url({ protocol: /^https$/, hostname: z.regexes.domain, error: 'A
 
 const projets = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projets' }),
-  schema: z.object({
-    title: z.string(),
-    tagline: z.string().optional(),
-    // Une ou plusieurs places sur la carte : x = expérimental (0) vers dansant (100), y = dark (0) vers chill (100)
-    positions: z
-      .array(
-        z.object({
-          label: z.string().optional(),
-          x: z.number().min(0).max(100),
-          y: z.number().min(0).max(100),
-          // Hauteur dans la vue 3D et couleur du point ; 50 pour les positions saisies avant l'axe
-          z: z.number().min(0).max(100).default(50),
-        }),
-      )
-      .min(1),
-    // Relie les positions du projet par une zone sur la carte
-    zone: z.boolean().default(false),
-    links: z.array(z.object({ label: z.string(), url: https })).default([]),
-    // Identifiants (noms de fichier) des profils des artistes du projet ; un profil disparu est ignoré (voir lib/profils.ts)
-    artistes: z.array(z.string()).default([]),
-    // Identifiants des tags du projet (collection tags) ; un tag disparu est ignoré (voir lib/tags.ts)
-    tags: z.array(z.string()).default([]),
-    // Profils ou flux à suivre automatiquement (YouTube, SoundCloud, Mixcloud, Mastodon, blog…)
-    flux: z.array(z.object({ url: https })).default([]),
-  }),
+  schema: z
+    .object({
+      title: z.string(),
+      // Ancien emplacement de la phrase de présentation (une par projet, avant le 12/12/2026) : reportée sur les
+      // positions qui n'en ont pas, pour ne rien perdre d'une fiche enregistrée par un /admin resté ouvert
+      tagline: z.string().optional(),
+      // Une ou plusieurs places sur la carte (axes nommés dans src/data/axes.json), chacune avec sa phrase
+      positions: z
+        .array(
+          z.object({
+            label: z.string().optional(),
+            tagline: z.string().optional(),
+            x: z.number().min(0).max(100),
+            y: z.number().min(0).max(100),
+            // Hauteur dans la vue 3D et couleur du point ; 50 pour les positions saisies avant l'axe
+            z: z.number().min(0).max(100).default(50),
+          }),
+        )
+        .min(1),
+      // Relie les positions du projet par une zone sur la carte
+      zone: z.boolean().default(false),
+      links: z.array(z.object({ label: z.string(), url: https })).default([]),
+      // Identifiants (noms de fichier) des profils des artistes du projet ; un profil disparu est ignoré (voir lib/profils.ts)
+      artistes: z.array(z.string()).default([]),
+      // Identifiants des tags du projet (collection tags) ; un tag disparu est ignoré (voir lib/tags.ts)
+      tags: z.array(z.string()).default([]),
+      // Profils ou flux à suivre automatiquement (YouTube, SoundCloud, Mixcloud, Mastodon, blog…)
+      flux: z.array(z.object({ url: https })).default([]),
+    })
+    // Phrase de l'ancien emplacement reportée sur les positions sans phrase
+    .transform(({ tagline, ...p }) => ({
+      ...p,
+      positions: p.positions.map((q) => ({ ...q, tagline: q.tagline?.trim() || tagline })),
+    })),
 });
 
 const profils = defineCollection({

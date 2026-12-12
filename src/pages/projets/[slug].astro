@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import FicheProjet from '../../components/FicheProjet.astro';
 import { getCollection } from 'astro:content';
+import { resume } from '../../lib/phrases';
 
 export async function getStaticPaths() {
   const projets = await getCollection('projets');
@@ -9,7 +10,7 @@ export async function getStaticPaths() {
 }
 const { p } = Astro.props;
 ---
-<Base title={p.data.title} description={p.data.tagline}>
+<Base title={p.data.title} description={resume(p.data.positions)}>
   <article>
     <h1>{p.data.title}</h1>
     <FicheProjet p={p} />

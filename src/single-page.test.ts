@@ -48,6 +48,9 @@ test('carte : un bouton et une fiche par position, ids uniques, zone seulement s
   const total = projets.reduce((n, p) => n + p.data.positions.length, 0);
   expect(accueil.match(/<button class="jack"/g)?.length).toBe(total);
   expect(accueil.match(/<div class="pop" id="pop-/g)?.length).toBe(total);
+  // Phrase de présentation propre à chaque position (ou ancienne phrase du projet, reportée par le schéma)
+  const avecPhrase = projets.reduce((n, p) => n + p.data.positions.filter((q: any) => q.tagline?.trim() || p.data.tagline).length, 0);
+  expect(accueil.match(/<p class="ligne">/g)?.length ?? 0).toBe(avecPhrase);
   expect(accueil.match(/<dialog[^>]*id="fiche-/g)?.length).toBe(projets.length);
   const ids = [...accueil.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
   expect(new Set(ids).size).toBe(ids.length);
@@ -102,6 +105,10 @@ test('fiche projet : « Artiste : » au singulier, « Artistes : » au pluriel',
     const fenetre = accueil.match(new RegExp(`<dialog[^>]*id="fiche-${p.slug}"[\\s\\S]*?</dialog>`))?.[0] ?? '';
     expect(fenetre, p.slug).toContain(p.data.artistes.length > 1 ? 'Artistes :' : 'Artiste :');
     expect(fenetre, p.slug).not.toContain('Membres :');
+    // Présentation, puis artistes, puis liens
+    const ordre = ['class="corps"', 'class="artistes"', 'class="liens-projet"'].map((c) => fenetre.indexOf(c)).filter((i) => i >= 0);
+    expect(ordre, p.slug).toEqual([...ordre].sort((a, b) => a - b));
+    expect(ordre.length, p.slug).toBe(p.data.links?.length ? 3 : 2);
   }
 });
 

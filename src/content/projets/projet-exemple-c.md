@@ -1,9 +1,8 @@
 ---
 title: Projet exemple C
-tagline: À remplacer par un vrai projet du collectif
 positions:
-  - { label: live ambient, x: 38, y: 84, z: 15 }
-  - { label: set club, x: 72, y: 58, z: 80 }
+  - { label: live ambient, tagline: "À remplacer par un vrai projet du collectif", x: 38, y: 84, z: 15 }
+  - { label: set club, tagline: "À remplacer par un vrai projet du collectif", x: 72, y: 58, z: 80 }
 zone: true
 links:
   - { label: Bandcamp, url: "https://bandcamp.com/" }

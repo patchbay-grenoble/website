@@ -788,7 +788,7 @@ button.bouton {
 
 /* Fenêtres modales (dialog natif) : même allure que la fiche de la carte */
 .modale {
-  width: min(42rem, 100vw - 2rem);
+  width: min(56rem, 100vw - 2rem);
   max-height: min(85vh, 100dvh - 2rem);
   padding: 1.5rem 1.6rem 1.6rem;
   overflow-y: auto;
@@ -805,6 +805,25 @@ button.bouton {
 
 .modale h2 {
   margin-right: 2rem;
+}
+
+/* Fiche projet dans la modale : toute la largeur (publications), textes un peu plus longs que sur la page */
+.modale .projet {
+  max-width: none;
+}
+
+.modale :is(.chapo, .corps p) {
+  max-width: 72ch;
+}
+
+/* Phrases de présentation d'un projet à plusieurs positions */
+.phrases {
+  padding: 0;
+  list-style: none;
+}
+
+.phrases li + li {
+  margin-top: 0.4rem;
 }
 
 /* Types d'un profil (et plus tard tags des projets) : pastilles, même allure que les liens de la fiche */

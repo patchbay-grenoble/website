@@ -10,7 +10,7 @@ const { projets } = Astro.props;
 let n = 0;
 const groupes = projets.map((p) => ({
   p,
-  points: p.data.positions.map((q, j) => ({ x: q.x, y: q.y, label: q.label?.trim() || undefined, j, i: n++ })),
+  points: p.data.positions.map((q, j) => ({ x: q.x, y: q.y, label: q.label?.trim() || undefined, tagline: q.tagline, j, i: n++ })),
 }));
 ---
 <figure class="carte">
@@ -53,7 +53,7 @@ const groupes = projets.map((p) => ({
               <button class="fermer" type="button" popovertarget={`pop-${p.id}-${q.j}`} popovertargetaction="hide" aria-label="Fermer">×</button>
               <h3>{p.data.title}</h3>
               {q.label && <p class="pop-label">{q.label}</p>}
-              {p.data.tagline && <p class="ligne">{p.data.tagline}</p>}
+              {q.tagline && <p class="ligne">{q.tagline}</p>}
               {p.data.links.length > 0 && (
                 <ul class="pop-liens">{p.data.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
               )}

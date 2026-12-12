@@ -5,9 +5,11 @@ import Pub from './Pub.astro';
 import { publicationsProjet } from '../lib/flux';
 import { artistesDe } from '../lib/profils';
 import { tagsDe } from '../lib/tags';
+import { phrases } from '../lib/phrases';
 interface Props { p: CollectionEntry<'projets'>; niveau?: 2 | 3 }
 const { p, niveau = 2 } = Astro.props;
-const { tagline, links } = p.data;
+const { links } = p.data;
+const ph = phrases(p.data.positions);
 const pubs = await publicationsProjet(p);
 const artistes = artistesDe(p, await getCollection('profils'));
 const tags = tagsDe(p, await getCollection('tags'));
@@ -17,11 +19,15 @@ const Titre = `h${niveau}`;
   {tags.length > 0 && (
     <ul class="badges">{tags.map((t) => <li><a href={`/tags/${t.id}/`}>{t.data.title}</a></li>)}</ul>
   )}
-  {tagline && <p class="chapo">{tagline}</p>}
+  <!-- Une phrase par position : seule, en chapeau comme avant ; plusieurs, précédées du libellé de leur position -->
+  {ph.length === 1 && <p class="chapo">{ph[0].tagline}</p>}
+  {ph.length > 1 && (
+    <ul class="chapo phrases">{ph.map((x) => <li>{x.labels.length > 0 && <strong>{x.labels.join(', ')} : </strong>}{x.tagline}</li>)}</ul>
+  )}
+  <div class="corps" set:html={p.rendered?.html ?? ''} />
   {artistes.length > 0 && (
     <p class="artistes">{artistes.length > 1 ? 'Artistes' : 'Artiste'} : {artistes.map((m, i) => <>{i > 0 && ', '}<a href={`/profils/${m.id}/`}>{m.data.title}</a></>)}</p>
   )}
-  <div class="corps" set:html={p.rendered?.html ?? ''} />
   {links.length > 0 && (
     <ul class="liens-projet">{links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
   )}
