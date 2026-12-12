@@ -56,7 +56,7 @@ const groupes = projets.map((p) => ({
               {q.label && <p class="pop-label">{q.label}</p>}
               {q.tagline && <p class="ligne">{q.tagline}</p>}
               {p.data.links.length > 0 && (
-                <ul class="pop-liens">{p.data.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
+                <ul class="pop-liens">{p.data.links.map((l) => <li><a href={l.url} target="_blank">{l.label}</a></li>)}</ul>
               )}
               <button class="pop-fiche" type="button" command="show-modal" commandfor={`fiche-${adresse(p)}`}>Voir la fiche du projet</button>
             </div>

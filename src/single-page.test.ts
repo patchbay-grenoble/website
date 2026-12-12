@@ -192,3 +192,11 @@ test('flux : aperçu varié, une publication par projet tant qu’il reste des p
   const vus = projetsDe(apercu);
   expect(new Set(vus).size).toBe(Math.min(vus.length, new Set(projetsDe(tout)).size));
 });
+
+test('liens externes : tous dans un nouvel onglet, sur toutes les pages construites', async () => {
+  const pages = readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.html'));
+  expect(pages.length).toBeGreaterThan(1);
+  for (const f of pages) {
+    for (const [a] of (await lire(`${dist}/${f}`)).matchAll(/<a\s[^>]*href="https?:[^>]*>/g)) expect(a, f).toContain('target="_blank"');
+  }
+});

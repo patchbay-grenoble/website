@@ -85,7 +85,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
     {(site.email || site.instagram) && (
       <p>
         {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
-        {site.instagram && <> Retrouvez-nous aussi sur <a href={site.instagram}>Instagram</a>.</>}
+        {site.instagram && <> Retrouvez-nous aussi sur <a href={site.instagram} target="_blank">Instagram</a>.</>}
       </p>
     )}
     <p class="liens">

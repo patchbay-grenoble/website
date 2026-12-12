@@ -30,7 +30,7 @@ const Titre = `h${niveau}`;
     <p class="artistes">{artistes.length > 1 ? 'Artistes' : 'Artiste'} : {artistes.map((m, i) => <>{i > 0 && ', '}<a href={`/profils/${adresse(m)}/`}>{m.data.title}</a></>)}</p>
   )}
   {links.length > 0 && (
-    <ul class="liens-projet">{links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
+    <ul class="liens-projet">{links.map((l) => <li><a href={l.url} target="_blank">{l.label}</a></li>)}</ul>
   )}
   {pubs.length > 0 && (
     <section>

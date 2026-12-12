@@ -21,7 +21,7 @@ const projets = projetsDe(p.id, await getCollection('projets')).sort((a, b) => a
     {tagline && <p class="chapo">{tagline}</p>}
     <div class="corps" set:html={p.rendered?.html ?? ''} />
     {links.length > 0 && (
-      <ul class="liens-projet">{links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
+      <ul class="liens-projet">{links.map((l) => <li><a href={l.url} target="_blank">{l.label}</a></li>)}</ul>
     )}
     {projets.length > 0 && (
       <section>
