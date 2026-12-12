@@ -93,3 +93,18 @@ export function sortieBandcamp(html: string, url: string): Brut | null {
   const date = new Date(html.match(/"datePublished":"([^"]+)"/)?.[1] ?? '');
   return titre && !Number.isNaN(date.valueOf()) ? { titre: titre.slice(0, 140), url, date } : null;
 }
+
+// Un peu de chaque projet : la plus récente de chacun, puis la suivante de chacun, etc. ; dans chaque tour, de la
+// plus récente à la plus ancienne. Un projet qui publie beaucoup ne remplit pas l'aperçu à lui seul
+export function melanger<T extends { date: Date }>(l: T[], groupe: (x: T) => string): T[] {
+  const rangs = new Map<string, number>();
+  return [...l]
+    .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+    .map((x) => {
+      const n = rangs.get(groupe(x)) ?? 0;
+      rangs.set(groupe(x), n + 1);
+      return { x, n };
+    })
+    .sort((a, b) => a.n - b.n || b.x.date.valueOf() - a.x.date.valueOf())
+    .map(({ x }) => x);
+}

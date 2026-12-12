@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { cle, estBandcamp, estFlux, hote, http, idSoundcloud, lireFlux, sortieBandcamp, sortiesBandcamp, texte, trouverFlux } from './flux-parse';
+import { cle, estBandcamp, estFlux, hote, http, idSoundcloud, lireFlux, melanger, sortieBandcamp, sortiesBandcamp, texte, trouverFlux } from './flux-parse';
 
 describe('texte', () => {
   test('CDATA, entités et balises', () => {
@@ -112,4 +112,11 @@ describe('Bandcamp', () => {
     expect(sortieBandcamp(page, url)).toEqual({ titre: 'This New Love, by I. JORDAN & co', url, date: new Date('2026-11-18T15:01:14Z') });
     expect(sortieBandcamp('<meta property="og:title" content="Sans date">', url)).toBeNull();
   });
+});
+
+test('melanger : la plus récente de chaque projet d’abord, puis la suivante de chacun', () => {
+  const p = (projet: string, jour: number) => ({ projet, date: new Date(2026, 0, jour) });
+  const l = [p('a', 10), p('a', 9), p('a', 8), p('a', 7), p('b', 3), p('c', 5), p('c', 1)];
+  expect(melanger(l, (x) => x.projet).map((x) => `${x.projet}${x.date.getDate()}`)).toEqual(['a10', 'c5', 'b3', 'a9', 'c1', 'a8', 'a7']);
+  expect(melanger([], (x: { date: Date }) => '')).toEqual([]);
 });

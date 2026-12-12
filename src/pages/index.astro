@@ -8,6 +8,7 @@ import Pub from '../components/Pub.astro';
 import { getCollection } from 'astro:content';
 import { evenements } from '../lib/events';
 import { fil } from '../lib/flux';
+import { melanger } from '../lib/flux-parse';
 import { adresse } from '../lib/adresse';
 import site from '../data/site.json';
 import contact from '../data/contact.json';
@@ -17,6 +18,8 @@ const { avenir, passés } = await evenements();
 const items = await fil();
 // Nombre de publications affichées dans la section, le reste est dans la fenêtre "Tout le flux"
 const APERCU = 5;
+// Aperçu varié : un peu de chaque projet ; la fenêtre « Tout le flux » reste dans l'ordre des dates
+const apercu = melanger(items, (x) => x.projet?.adresse ?? x.url).slice(0, APERCU);
 // Sujets du formulaire de contact : mêmes valeurs que le Worker (dépôt patchbay-grenoble/contact), testées des deux côtés
 const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', 'Autre'];
 ---
@@ -61,7 +64,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
     <h2>Flux</h2>
     <p class="chapo">Les dernières sorties et publications des projets.</p>
     {items.length > 0
-      ? <ul class="evts">{items.slice(0, APERCU).map((x) => <Pub p={x} />)}</ul>
+      ? <ul class="evts">{apercu.map((x) => <Pub p={x} />)}</ul>
       : <p>Rien pour l’instant. Ajoutez l’adresse d’un profil (YouTube, SoundCloud, Mixcloud, Mastodon…) dans la fiche d’un projet pour que ses publications apparaissent ici.</p>}
     {items.length > APERCU && (
       <>

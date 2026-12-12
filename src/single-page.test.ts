@@ -184,3 +184,11 @@ test('thème : bouton clair/sombre dans l’en-tête, choix appliqué avant l’
   expect(accueil).toContain('patchbay-transparent-black.svg');
   expect(accueil).toContain('patchbay-transparent-white.svg');
 });
+
+test('flux : aperçu varié, une publication par projet tant qu’il reste des projets à montrer', () => {
+  const section = accueil.match(/<section id="flux"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const [apercu = '', tout = apercu] = [...section.matchAll(/<ul class="evts">[\s\S]*?<\/ul>/g)].map((m) => m[0]);
+  const projetsDe = (html: string) => [...html.matchAll(/class="meta">\s*<a href="\/projets\/([^/"]+)\/"/g)].map((m) => m[1]);
+  const vus = projetsDe(apercu);
+  expect(new Set(vus).size).toBe(Math.min(vus.length, new Set(projetsDe(tout)).size));
+});
