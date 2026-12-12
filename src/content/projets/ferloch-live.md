@@ -7,7 +7,7 @@ positions:
     'y': 85
     z: 75
   - label: House
-    tagline: Une house ronde et groovy jouée aux machines
+    tagline: Une house ronde et groovy jouée aux machines, qui s'installe et ne vous lâche plus
     x: 75
     'y': 20
     z: 50
