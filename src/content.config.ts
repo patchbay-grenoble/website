@@ -2,6 +2,9 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { TYPES_PROFIL } from './lib/types-profil';
 
+// Liens : adresse complète en https, comme exigé par le CMS ; sans https://, « snd.click/x » deviendrait un lien interne
+const https = z.url({ protocol: /^https$/, hostname: z.regexes.domain, error: 'Adresse complète commençant par https://' });
+
 const projets = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projets' }),
   schema: z.object({
@@ -21,13 +24,13 @@ const projets = defineCollection({
       .min(1),
     // Relie les positions du projet par une zone sur la carte
     zone: z.boolean().default(false),
-    links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+    links: z.array(z.object({ label: z.string(), url: https })).default([]),
     // Identifiants (noms de fichier) des profils des artistes du projet ; un profil disparu est ignoré (voir lib/profils.ts)
     artistes: z.array(z.string()).default([]),
     // Identifiants des tags du projet (collection tags) ; un tag disparu est ignoré (voir lib/tags.ts)
     tags: z.array(z.string()).default([]),
     // Profils ou flux à suivre automatiquement (YouTube, SoundCloud, Mixcloud, Mastodon, blog…)
-    flux: z.array(z.object({ url: z.string() })).default([]),
+    flux: z.array(z.object({ url: https })).default([]),
   }),
 });
 
@@ -37,7 +40,7 @@ const profils = defineCollection({
     title: z.string(),
     types: z.array(z.enum(TYPES_PROFIL)).min(1),
     tagline: z.string().optional(),
-    links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+    links: z.array(z.object({ label: z.string(), url: https })).default([]),
   }),
 });
 
@@ -56,7 +59,7 @@ const evenements = defineCollection({
     type: z.enum(['Concert', 'Happening', 'Atelier', 'Session vidéo', 'Radio', 'Autre']).default('Concert'),
     lieu: z.string().optional(),
     statut: z.enum(['Confirmé', 'À confirmer']).default('À confirmer'),
-    link: z.string().optional(),
+    link: https.optional(),
   }),
 });
 

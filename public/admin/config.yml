@@ -53,14 +53,16 @@ collections:
         required: false
         fields:
           - { label: Nom, name: label, widget: string }
-          - { label: URL, name: url, widget: string }
+          # Adresse complète en https (vide accepté pour les champs facultatifs) : sans https://, le lien devient une
+          # adresse interne du site et casse le contrôle des liens en CI. Ancre réutilisée par les autres liens (*https)
+          - { label: URL, name: url, widget: string, pattern: &https ['^(?:https://[^\s/?#]+\.[^\s/?#]+(?:[/?#]\S*)?)?$', "Adresse complète commençant par https:// (exemple : https://soundcloud.com/nom)"] }
       - label: Flux
         name: flux
         widget: list
         required: false
         hint: "Adresse d’un profil ou d’un flux, une par ligne : chaîne YouTube, SoundCloud, Bandcamp (adresse en `.bandcamp.com`), Mixcloud, Mastodon, ou n’importe quel flux RSS ou Atom (blog, podcast…). Instagram et Facebook ne sont pas pris en charge."
         fields:
-          - { label: URL, name: url, widget: string }
+          - { label: URL, name: url, widget: string, pattern: *https }
 
   - name: profils
     label: Profils
@@ -77,7 +79,7 @@ collections:
         required: false
         fields:
           - { label: Nom, name: label, widget: string }
-          - { label: URL, name: url, widget: string }
+          - { label: URL, name: url, widget: string, pattern: *https }
       - label: Présentation
         name: body
         widget: markdown
@@ -108,7 +110,7 @@ collections:
       - { label: Type, name: type, widget: select, options: [Concert, Happening, Atelier, Session vidéo, Radio, Autre], default: Concert }
       - { label: Lieu, name: lieu, widget: string, required: false }
       - { label: Statut, name: statut, widget: select, options: [Confirmé, À confirmer], default: À confirmer }
-      - { label: Lien, name: link, widget: string, required: false }
+      - { label: Lien, name: link, widget: string, required: false, pattern: *https }
       - { label: Description, name: body, widget: markdown, required: false }
 
   - name: reglages
@@ -118,15 +120,15 @@ collections:
         label: Coordonnées
         file: src/data/site.json
         fields:
-          - { label: E-mail, name: email, widget: string, required: false }
-          - { label: Instagram, name: instagram, widget: string, required: false }
-          - { label: Bandcamp, name: bandcamp, widget: string, required: false }
-          - { label: "Hashtag (sans #)", name: hashtag, widget: string, required: false }
+          - { label: E-mail, name: email, widget: string, required: false, pattern: ['^(?:[^\s@]+@[^\s@]+\.[^\s@]+)?$', "Adresse e-mail (exemple : contact@collectif-patchbay.fr)"] }
+          - { label: Instagram, name: instagram, widget: string, required: false, pattern: *https }
+          - { label: Bandcamp, name: bandcamp, widget: string, required: false, pattern: *https }
+          - { label: "Hashtag (sans #)", name: hashtag, widget: string, required: false, pattern: ['^#?[^\s#]*$', "Un seul mot, sans espace"] }
           - label: Instances Mastodon
             name: instances
             widget: list
             required: false
-            field: { label: Instance, name: instance, widget: string }
+            field: { label: Instance, name: instance, widget: string, pattern: ['^[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$', "Nom de domaine seul, sans https:// (exemple : mastodon.social)"] }
       - name: axes
         label: Axes de la carte
         file: src/data/axes.json

@@ -68,14 +68,19 @@ test('positions : liste d’au moins un point (libellé facultatif, curseurs 0-1
   expect(page.indexOf('/admin/curseur.js')).toBeGreaterThan(page.indexOf('sveltia-cms.js'));
 });
 
-test('curseur : libellés des extrémités lus dans /axes.json, 0 et 100 sans eux ; valeur entière, défaut 50', async () => {
+test('curseur : libellés lus dans le dépôt (API GitHub) plutôt que sur le site publié, 0 et 100 sans eux ; valeur entière, défaut 50', async () => {
   let composant: any;
   const g = globalThis as any;
   g.CMS = { registerFieldType: (nom: string, c: any) => { if (nom === 'curseur') composant = c; } };
   g.createClass = (spec: any) => spec;
   g.h = (type: string, props: any, ...enfants: any[]) => ({ type, props, enfants });
-  g.fetch = async (url: string) => ({ ok: url === '/axes.json', json: async () => ({ z: { min: 'improvisé', max: 'préparé' } }) });
+  // Le site publié a encore les anciens libellés, le dépôt les nouveaux
+  g.fetch = async (url: string) => ({ ok: true, json: async () => ({ z: url === '/axes.json' ? { min: 'ancien', max: 'ancien' } : { min: 'improvisé', max: 'préparé' } }) });
   await import(`${racine}public/admin/curseur.js`);
+  let etat: any;
+  composant.componentDidMount.call({ setState: (s: any) => { etat = s; } });
+  await new Promise((r) => setTimeout(r, 0));
+  expect(etat.axes.z).toEqual({ min: 'improvisé', max: 'préparé' });
   const champ = { get: (k: string, d: any) => ({ axe: 'z', min: 0, max: 100, step: 1, default: 50 } as any)[k] ?? d };
   const recus: number[] = [];
   const rendu = (value: any, axes: any) => composant.render.call({ props: { field: champ, value, onChange: (v: number) => recus.push(v), forID: 'z' }, state: { axes } });
@@ -136,4 +141,22 @@ test('réglages : « Axes de la carte » (src/data/axes.json), min et max pour x
     expect(a.widget, k).toBe('object');
     expect(a.fields.map((f: any) => f.name), k).toEqual(['min', 'max']);
   }
+});
+
+test('liens : adresse complète en https exigée partout (« snd.click/btqn » sans https:// a cassé la CI)', () => {
+  const col = (n: string) => config.collections.find((c: any) => c.name === n);
+  const sous = (f: any[], n: string) => f.find((x: any) => x.name === n);
+  const site = col('reglages').files.find((f: any) => f.name === 'site').fields;
+  const champs = [
+    sous(sous(col('projets').fields, 'links').fields, 'url'),
+    sous(sous(col('projets').fields, 'flux').fields, 'url'),
+    sous(sous(col('profils').fields, 'links').fields, 'url'),
+    sous(col('evenements').fields, 'link'),
+    sous(site, 'instagram'),
+    sous(site, 'bandcamp'),
+  ];
+  for (const c of champs) expect(c.pattern, c.name).toEqual(champs[0].pattern);
+  const re = new RegExp(champs[0].pattern[0]);
+  for (const v of ['snd.click/btqn', 'http://a.fr', 'https://localhost', 'https://a.fr x', ' https://a.fr']) expect(re.test(v), v).toBe(false);
+  for (const v of ['https://snd.click/btqn', 'https://www.instagram.com/x?y=1#z', '']) expect(re.test(v), v).toBe(true);
 });

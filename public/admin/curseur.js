@@ -1,12 +1,26 @@
 // Curseur pour les nombres bornés (axes de la carte) : Sveltia n'en propose pas en standard.
 // `h` et `createClass` sont fournis par Sveltia (compatibilité Decap CMS), sans React à charger.
-// Les libellés des extrémités viennent de /axes.json (publié par le site, réglé dans Réglages > Axes de la carte) ;
-// l'option `axe` du champ (x, y ou z) dit lequel afficher. Sans eux : 0 et 100.
+// Les libellés des extrémités viennent de src/data/axes.json (Réglages > Axes de la carte) ; l'option `axe` du champ
+// (x, y ou z) dit lequel afficher. Sans eux : 0 et 100.
+// Lus dans le dépôt via l'API GitHub (sans connexion : 60 requêtes par heure, réponse gardée 60 s) pour suivre un
+// changement de libellé sans attendre la publication du site ; à défaut, /axes.json du site publié (cache de 10 min).
+// Relus à chaque formulaire ouvert, au plus toutes les 30 s.
+const DEPOT = 'https://api.github.com/repos/patchbay-grenoble/website/contents/src/data/axes.json?ref=main';
+const json = (r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))));
 let axes = null;
-const chargement = fetch('/axes.json')
-  .then((r) => (r.ok ? r.json() : null))
-  .then((a) => { axes = a; })
-  .catch(() => {});
+let chargement = null;
+let depuis = 0;
+const charger = () => {
+  if (Date.now() - depuis > 30000) {
+    depuis = Date.now();
+    chargement = fetch(DEPOT, { headers: { Accept: 'application/vnd.github.raw+json' } })
+      .then(json)
+      .catch(() => fetch('/axes.json').then(json))
+      .then((a) => { axes = a; })
+      .catch(() => {});
+  }
+  return chargement;
+};
 
 CMS.registerFieldType(
   'curseur',
@@ -15,7 +29,7 @@ CMS.registerFieldType(
       return { axes };
     },
     componentDidMount() {
-      chargement.then(() => { if (!this.demonte) this.setState({ axes }); });
+      charger().then(() => { if (!this.demonte) this.setState({ axes }); });
     },
     componentWillUnmount() {
       this.demonte = true;
