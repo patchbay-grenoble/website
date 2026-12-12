@@ -98,6 +98,8 @@ test('profils : collection avec types multiples et présentation bornée comme l
   const profils = config.collections.find((c: any) => c.name === 'profils');
   expect(profils).toMatchObject({ folder: 'src/content/profils', create: true });
   const f = (nom: string) => profils.fields.find((x: any) => x.name === nom);
+  // Présentation juste après la phrase de présentation dans le formulaire
+  expect(profils.fields.map((x: any) => x.name)).toEqual(['title', 'types', 'tagline', 'body', 'links']);
   expect(f('title')).toMatchObject({ widget: 'string' });
   expect(f('types')).toMatchObject({
     widget: 'select',
