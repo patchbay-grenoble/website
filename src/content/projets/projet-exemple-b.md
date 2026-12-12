@@ -7,7 +7,7 @@ positions:
     'y': 85
     z: 75
   - label: House
-    x: 70
+    x: 75
     'y': 20
     z: 50
 artistes:
