@@ -24,7 +24,7 @@ links:
   - label: Youtube
     url: https://www.youtube.com/channel/UCnG0CfBZ2u17qdmIA227_ow
   - label: Website
-    url: snd.click/btqn
+    url: https://snd.click/btqn
 flux:
   - url: https://soundcloud.com/ferlochmusic
   - url: https://www.youtube.com/channel/UCnG0CfBZ2u17qdmIA227_ow
