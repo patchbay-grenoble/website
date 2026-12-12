@@ -1,5 +1,14 @@
 {
-  "x": { "min": "expérimental", "max": "dansant" },
-  "y": { "min": "dark", "max": "chill" },
-  "z": { "min": "bas", "max": "haut" }
+  "x": {
+    "min": "expérimental",
+    "max": "club"
+  },
+  "y": {
+    "min": "chill",
+    "max": "énervé"
+  },
+  "z": {
+    "min": "bas",
+    "max": "haut"
+  }
 }
