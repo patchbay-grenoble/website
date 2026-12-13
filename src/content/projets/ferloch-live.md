@@ -3,12 +3,12 @@ title: Ferloch (Live)
 positions:
   - label: Techno
     tagline: Une techno hypnotique jouée aux machines, des sons qui ont du grain et un tension qui monte
-    x: 80
+    x: 82
     'y': 85
     z: 75
   - label: House
     tagline: Une house ronde et groovy jouée aux machines, qui s'installe et ne vous lâche plus
-    x: 75
+    x: 82
     'y': 20
     z: 50
 artistes:
