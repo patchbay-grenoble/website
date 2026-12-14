@@ -21,9 +21,7 @@ links:
   - label: Youtube
     url: https://www.youtube.com/@pentachromewave
 flux:
-  - url: https://www.youtube.com/watch?v=jbhiGUX3zN0
-  - url: https://www.youtube.com/watch?v=W00CUwnqgBY
-  - url: https://www.youtube.com/watch?v=jD2TUZ42jmE
+  - url: https://www.youtube.com/@pentachromewave
   - url: https://robusuta.bandcamp.com/album/diminishing-returns
 ---
 
