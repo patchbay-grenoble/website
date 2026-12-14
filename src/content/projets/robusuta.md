@@ -13,7 +13,13 @@ tags:
   - ambient
   - electroacoustique-1
 zone: false
-links: []
+links:
+  - label: Bandcamp
+    url: https://robusuta.bandcamp.com/
+  - label: Instagram
+    url: https://www.instagram.com/pentachrome.wave/
+  - label: Youtube
+    url: https://www.youtube.com/@pentachromewave
 flux: []
 ---
 
