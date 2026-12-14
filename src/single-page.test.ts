@@ -56,11 +56,20 @@ test('carte : un bouton et une fiche par position, ids uniques, zone seulement s
   expect(accueil.match(/<div class="pop" id="pop-/g)?.length).toBe(total);
   // Phrase de présentation propre à chaque position (ou ancienne phrase du projet, reportée par le schéma)
   const avecPhrase = projets.reduce((n, p) => n + p.data.positions.filter((q: any) => q.tagline?.trim() || p.data.tagline).length, 0);
-  expect(accueil.match(/<p class="ligne">/g)?.length ?? 0).toBe(avecPhrase);
+  // Une fiche par point en 2D et en 3D, ouverte par le point
+  expect(accueil.match(/<p class="ligne">/g)?.length ?? 0).toBe(2 * avecPhrase);
+  expect(accueil.match(/<div class="pop" id="pop3d-/g)?.length).toBe(total);
+  expect(accueil.match(/<button class="jack3d" type="button" popovertarget="pop3d-/g)?.length).toBe(total);
   expect(accueil.match(/<dialog[^>]*id="fiche-/g)?.length).toBe(projets.length);
   const ids = [...accueil.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
   expect(new Set(ids).size).toBe(ids.length);
   expect(accueil.match(/<path class="zone"/g)?.length ?? 0).toBe(projets.filter((p) => p.data.zone).length);
+});
+
+test('fiche projet : phrase de présentation absente de la fenêtre modale (montrée par le point de la carte)', () => {
+  const fiches = accueil.match(/<dialog[^>]*id="fiche-[\s\S]*?<\/dialog>/g) ?? [];
+  expect(fiches.length).toBe(projets.length);
+  for (const f of fiches) expect(f).not.toContain('class="chapo');
 });
 
 test('profils : une page par profil listant exactement ses projets ; artistes liés dans les fiches projet', async () => {

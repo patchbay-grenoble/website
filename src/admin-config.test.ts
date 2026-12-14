@@ -164,3 +164,20 @@ test('liens : adresse complète en https exigée partout (« snd.click/btqn » s
   for (const v of ['snd.click/btqn', 'http://a.fr', 'https://localhost', 'https://a.fr x', ' https://a.fr']) expect(re.test(v), v).toBe(false);
   for (const v of ['https://snd.click/btqn', 'https://www.instagram.com/x?y=1#z', '']) expect(re.test(v), v).toBe(true);
 });
+
+test('agenda : mêmes types dans le CMS et le schéma de contenu, sinon un type choisi dans le CMS fait échouer le build', async () => {
+  const schema = await Bun.file(`${racine}src/content.config.ts`).text();
+  const types = [...schema.match(/type: z\.enum\(\[([^\]]+)\]/)![1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const evenements = config.collections.find((c: any) => c.name === 'evenements');
+  expect(evenements.fields.find((f: any) => f.name === 'type').options).toEqual(types);
+  expect(types).toContain('Jam');
+});
+
+test('réglages : textes du collectif (accueil et « En savoir plus ») en markdown seul, fichiers présents', () => {
+  const reglages = config.collections.find((c: any) => c.name === 'reglages');
+  for (const nom of ['collectif', 'collectif-details']) {
+    const f = reglages.files.find((x: any) => x.name === nom);
+    expect(existsSync(`${racine}${f.file}`), nom).toBe(true);
+    expect(f.fields.map((x: any) => x.name), nom).toEqual(['body']);
+  }
+});

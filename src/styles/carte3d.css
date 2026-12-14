@@ -287,6 +287,8 @@
   border-radius: 50%;
   background: var(--teinte);
   opacity: 0.45;
+  /* Décor : une ombre devant un point ne doit pas prendre son clic */
+  pointer-events: none;
 }
 
 .ombre-sol {
@@ -350,4 +352,15 @@
   .cube {
     transition: transform 0.15s ease-out;
   }
+}
+
+/* Fiche d'un point 3D : haut ou bas posé par le script, centrée sur le point (--x) sans sortir de l'écran.
+   Sans les replis de la vue 2D : Chrome les applique d'après la place du point avant transformation 3D */
+.vue3d .pop {
+  --l: min(19rem, 100vw - 2rem);
+  position-area: none;
+  position-try-fallbacks: none;
+  right: auto;
+  left: clamp(1rem, var(--x, 50vw) - var(--l) / 2, 100vw - var(--l) - 1rem);
+  margin: 0.8rem 0;
 }

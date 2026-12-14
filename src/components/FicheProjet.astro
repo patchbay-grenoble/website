@@ -7,10 +7,11 @@ import { artistesDe } from '../lib/profils';
 import { tagsDe } from '../lib/tags';
 import { phrases } from '../lib/phrases';
 import { adresse } from '../lib/adresse';
-interface Props { p: CollectionEntry<'projets'>; niveau?: 2 | 3 }
-const { p, niveau = 2 } = Astro.props;
+// phrases={false} : la fenêtre modale s'ouvre depuis le point de la carte, qui montre déjà sa phrase
+interface Props { p: CollectionEntry<'projets'>; niveau?: 2 | 3; phrases?: boolean }
+const { p, niveau = 2, phrases: avecPhrases = true } = Astro.props;
 const { links } = p.data;
-const ph = phrases(p.data.positions);
+const ph = avecPhrases ? phrases(p.data.positions) : [];
 const pubs = await publicationsProjet(p);
 const artistes = artistesDe(p, await getCollection('profils'));
 const tags = tagsDe(p, await getCollection('tags'));

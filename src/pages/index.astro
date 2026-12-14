@@ -12,6 +12,9 @@ import { melanger } from '../lib/flux-parse';
 import { adresse } from '../lib/adresse';
 import site from '../data/site.json';
 import contact from '../data/contact.json';
+// Textes du collectif, modifiables dans Réglages du CMS
+import { Content as Collectif } from '../data/collectif.md';
+import { Content as CollectifDetails } from '../data/collectif-details.md';
 
 const projets = await getCollection('projets');
 const { avenir, passés } = await evenements();
@@ -42,7 +45,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
     <Carte projets={projets} />
     {projets.map((p) => (
       <Modale id={`fiche-${adresse(p)}`} titre={p.data.title}>
-        <FicheProjet p={p} niveau={3} />
+        <FicheProjet p={p} niveau={3} phrases={false} />
       </Modale>
     ))}
   </section>
@@ -78,10 +81,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
 
   <section id="collectif" class="texte">
     <h2>Le collectif</h2>
-    <p>Patchbay relie des artistes de musique électronique live à Grenoble, de l’expérimental au dansant. Leur point commun : une musique jouée en direct, aux machines, au modulaire ou à l’ordinateur.</p>
-    <p>Vous aimez ces musiques ? Retrouvez-les en soirée à plusieurs projets, en happening dans des lieux inattendus, en atelier, et bientôt sur une compilation. Les dates sont dans l’<a href="#agenda">agenda</a>.</p>
-    <p>Vous programmez un lieu ou un festival ? La <a href="#carte">cartographie</a> montre l’éventail des projets, et nous composons avec vous un plateau à plusieurs.</p>
-    <p>Vous jouez de la musique électronique live ? Écrivez-nous pour échanger, bricoler et monter des dates ensemble.</p>
+    <Collectif />
     {(site.email || site.instagram) && (
       <p>
         {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
@@ -93,14 +93,7 @@ const SUJETS = ['Booking / programmation', 'Rejoindre le collectif', 'Presse', '
       <button class="bouton" type="button" command="show-modal" commandfor="contact">Écrire au collectif</button>
     </p>
     <Modale id="modale-collectif" titre="Le collectif">
-      <p>Patchbay réunit des artistes et des projets de musiques électroniques live à Grenoble, des esthétiques expérimentales et du sound-art jusqu’aux formats très dansants. Le nom vient du studio : c’est l’endroit où l’on branche les choses les unes aux autres.</p>
-      <h3>Ce que nous faisons</h3>
-      <ul>
-        <li>Des dates et des sessions live : soirées à plusieurs projets, formats longs, petits happenings dans des lieux inattendus.</li>
-        <li>Une compilation de morceaux exclusifs, écrits pour l’occasion par les projets du collectif, ou à plusieurs.</li>
-        <li>Des sessions vidéo, en studio ou sur place, centrées sur le geste et le son.</li>
-        <li>Des ateliers DIY : soudure en commun, hacking, prototypage de modules et d’instruments.</li>
-      </ul>
+      <CollectifDetails />
     </Modale>
     <Modale id="contact" titre="Écrire au collectif">
       <form class="contact" action={contact.worker} method="post" data-cle={contact.turnstile}>

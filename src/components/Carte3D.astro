@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { AXES } from '../lib/axes';
-import { adresse } from '../lib/adresse';
+import PopPoint from './PopPoint.astro';
 interface Props { projets: CollectionEntry<'projets'>[] }
 const { projets } = Astro.props;
 ---
@@ -21,13 +21,13 @@ const { projets } = Astro.props;
       <span class="lib3d" style="--lx:-0.06;--ly:0.04;--lz:1;--ax:1">{AXES.z.max}</span>
       {projets.map((p) => (
         <div class="projet3d" data-zone={p.data.zone ? '' : undefined} data-projet={p.id}>
-          {p.data.positions.map((q) => (
+          {p.data.positions.map((q, j) => (
             <div class="p3" style={`--px:${q.x};--py:${q.y};--pz:${q.z ?? 50}`}>
               <span class="ombre ombre-sol" aria-hidden="true"></span>
               <span class="ombre ombre-fond" aria-hidden="true"></span>
               <span class="ombre ombre-cote" aria-hidden="true"></span>
               <div class="point3d">
-                <button class="jack3d" type="button" command="show-modal" commandfor={`fiche-${adresse(p)}`} aria-label={q.label ? `${p.data.title}, ${q.label}` : p.data.title} data-nom={q.label ? `${p.data.title} · ${q.label}` : p.data.title}></button>
+                <button class="jack3d" type="button" popovertarget={`pop3d-${p.id}-${j}`} aria-label={q.label ? `${p.data.title}, ${q.label}` : p.data.title} data-nom={q.label ? `${p.data.title} · ${q.label}` : p.data.title}></button>
               </div>
             </div>
           ))}
@@ -45,6 +45,10 @@ const { projets } = Astro.props;
     <!-- Nom du point survolé, en 2D par-dessus la scène : dans le monde 3D, une paroi pourrait le cacher -->
     <p class="infobulle" aria-hidden="true" hidden></p>
   </div>
+  <!-- Fiches des points, hors de la scène : un clic dans la fiche ne fait pas tourner la vue -->
+  {projets.flatMap((p) => p.data.positions.map((q, j) => (
+    <PopPoint id={`pop3d-${p.id}-${j}`} p={p} label={q.label?.trim() || undefined} tagline={q.tagline} />
+  )))}
   <div class="sous-scene">
     <p class="legende3d"><span>{AXES.z.min}</span><span class="degrade" aria-hidden="true"></span><span>{AXES.z.max}</span></p>
     <div class="camera">
@@ -184,6 +188,19 @@ const { projets } = Astro.props;
       }
       appliquer();
     });
+    // Fiche d'un point : au-dessus du point, ou au-dessous s'il est dans la moitié haute de l'écran ; position
+    // calculée à l'ouverture, car l'ancrage CSS de la vue 2D ne suit pas les transformations 3D
+    for (const pop of vue.querySelectorAll<HTMLElement>('.pop')) {
+      pop.addEventListener('beforetoggle', (e) => {
+        if ((e as ToggleEvent).newState !== 'open') return;
+        const r = vue.querySelector(`[popovertarget="${pop.id}"]`)!.getBoundingClientRect();
+        const h = document.documentElement.clientHeight;
+        const dessus = r.top > h / 2;
+        pop.style.setProperty('--x', `${r.left + r.width / 2}px`);
+        pop.style.top = dessus ? 'auto' : `${r.bottom}px`;
+        pop.style.bottom = dessus ? `${h - r.top}px` : 'auto';
+      });
+    }
     for (const b of vue.querySelectorAll<HTMLElement>('[data-zoom]')) b.addEventListener('click', () => zoom(Number(b.dataset.zoom)));
     vue.querySelector('.recentrer')?.addEventListener('click', () => {
       ({ rx, ry } = DEPART_3D);

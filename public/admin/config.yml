@@ -40,7 +40,7 @@ collections:
         hint: "Un point par facette du projet (par exemple un live ambient et un set club). Le libellé apparaît au survol du point. Les noms des axes se règlent dans Réglages > Axes de la carte."
         fields:
           - { label: Libellé, name: label, widget: string, required: false }
-          - { label: Phrase de présentation, name: tagline, widget: string, required: false, hint: "Une phrase sur cette facette du projet : affichée au clic sur le point et en tête de la fiche." }
+          - { label: Phrase de présentation, name: tagline, widget: string, required: false, hint: "Une phrase sur cette facette du projet : affichée au clic sur le point et en tête de la page du projet." }
           - { label: "Axe 1 (horizontal)", name: x, widget: curseur, axe: x, min: 0, max: 100, step: 1, default: 50 }
           - { label: "Axe 2 (vertical)", name: y, widget: curseur, axe: y, min: 0, max: 100, step: 1, default: 50 }
           - { label: "Axe 3 (3D)", name: z, widget: curseur, axe: z, min: 0, max: 100, step: 1, default: 50, hint: "Hauteur dans la vue 3D, et couleur du point." }
@@ -107,7 +107,7 @@ collections:
       - { label: Titre, name: title, widget: string }
       - { label: Date, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false }
       - { label: Date en toutes lettres, name: dateText, widget: string, required: false }
-      - { label: Type, name: type, widget: select, options: [Concert, Happening, Atelier, Session vidéo, Radio, Autre], default: Concert }
+      - { label: Type, name: type, widget: select, options: [Concert, Happening, Jam, Atelier, Session vidéo, Radio, Autre], default: Concert }
       - { label: Lieu, name: lieu, widget: string, required: false }
       - { label: Statut, name: statut, widget: select, options: [Confirmé, À confirmer], default: À confirmer }
       - { label: Lien, name: link, widget: string, required: false, pattern: *https }
@@ -116,6 +116,17 @@ collections:
   - name: reglages
     label: Réglages
     files:
+      # Markdown sans en-tête : Sveltia lit et écrit le texte seul (body)
+      - name: collectif
+        label: "Le collectif : accueil"
+        file: src/data/collectif.md
+        fields:
+          - { label: Texte, name: body, widget: markdown, hint: "Affiché en bas de l’accueil, au-dessus des boutons « En savoir plus » et « Écrire au collectif ». Lien vers une section : #agenda, #carte, #flux.", buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
+      - name: collectif-details
+        label: "Le collectif : En savoir plus"
+        file: src/data/collectif-details.md
+        fields:
+          - { label: Texte, name: body, widget: markdown, hint: "Affiché dans la fenêtre ouverte par le bouton « En savoir plus ».", buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
       - name: site
         label: Coordonnées
         file: src/data/site.json

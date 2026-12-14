@@ -65,7 +65,7 @@ const evenements = defineCollection({
     title: z.string(),
     date: z.coerce.date().optional(),
     dateText: z.string().optional(),
-    type: z.enum(['Concert', 'Happening', 'Atelier', 'Session vidéo', 'Radio', 'Autre']).default('Concert'),
+    type: z.enum(['Concert', 'Happening', 'Jam', 'Atelier', 'Session vidéo', 'Radio', 'Autre']).default('Concert'),
     lieu: z.string().optional(),
     statut: z.enum(['Confirmé', 'À confirmer']).default('À confirmer'),
     link: https.optional(),

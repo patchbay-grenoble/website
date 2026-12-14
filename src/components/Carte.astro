@@ -2,9 +2,9 @@
 import type { CollectionEntry } from 'astro:content';
 import { cheminZone, pos } from '../lib/carte';
 import { AXES } from '../lib/axes';
-import { adresse } from '../lib/adresse';
 import '../styles/carte3d.css';
 import Carte3D from './Carte3D.astro';
+import PopPoint from './PopPoint.astro';
 interface Props { projets: CollectionEntry<'projets'>[] }
 const { projets } = Astro.props;
 // Index unique sur toute la carte : ordre d'apparition et nom d'ancre CSS de chaque point
@@ -50,16 +50,7 @@ const groupes = projets.map((p) => ({
             <span class="guide guide-y" aria-hidden="true"></span>
             <button class="jack" type="button" popovertarget={`pop-${p.id}-${q.j}`} aria-label={q.label ? `${p.data.title}, ${q.label}` : p.data.title}></button>
             <span class="nom" aria-hidden="true">{q.label ? `${p.data.title} · ${q.label}` : p.data.title}</span>
-            <div class="pop" id={`pop-${p.id}-${q.j}`} popover>
-              <button class="fermer" type="button" popovertarget={`pop-${p.id}-${q.j}`} popovertargetaction="hide" aria-label="Fermer">×</button>
-              <h3>{p.data.title}</h3>
-              {q.label && <p class="pop-label">{q.label}</p>}
-              {q.tagline && <p class="ligne">{q.tagline}</p>}
-              {p.data.links.length > 0 && (
-                <ul class="pop-liens">{p.data.links.map((l) => <li><a href={l.url} target="_blank">{l.label}</a></li>)}</ul>
-              )}
-              <button class="pop-fiche" type="button" command="show-modal" commandfor={`fiche-${adresse(p)}`}>Voir la fiche du projet</button>
-            </div>
+            <PopPoint id={`pop-${p.id}-${q.j}`} p={p} label={q.label} tagline={q.tagline} />
           </div>
         ))}
       </div>
@@ -68,7 +59,7 @@ const groupes = projets.map((p) => ({
   <Carte3D projets={projets} />
   <figcaption>
     <span class="texte-2d">Chaque point est un projet du collectif ; un projet peut avoir plusieurs points. Cliquez sur un point pour le découvrir.</span>
-    <span class="texte-3d">Glissez ou utilisez les flèches pour tourner la vue, Maj + glisser pour la déplacer, Maj + molette ou les boutons + et − pour zoomer ; hauteur et couleur suivent l’axe {AXES.z.min} ←→ {AXES.z.max}. Cliquez sur un point pour ouvrir la fiche du projet.</span>
+    <span class="texte-3d">Glissez ou utilisez les flèches pour tourner la vue, Maj + glisser pour la déplacer, Maj + molette ou les boutons + et − pour zoomer ; hauteur et couleur suivent l’axe {AXES.z.min} ←→ {AXES.z.max}. Cliquez sur un point pour le découvrir.</span>
   </figcaption>
 </figure>
 
