@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readdirSync } from 'node:fs';
 import { TYPES_PROFIL } from './lib/types-profil';
-import { adresse, slugifier } from './lib/adresse';
+import { adresses, slugifier } from './lib/adresse';
 
 // Vérifie la sortie du build (dist/) : lancer `bun run build` avant `bun test`
 const racine = new URL('../', import.meta.url).pathname;
@@ -9,15 +9,19 @@ const dist = `${racine}dist`;
 const lire = (chemin: string) => (existsSync(chemin) ? Bun.file(chemin).text() : Promise.resolve(''));
 const accueil = await lire(`${dist}/index.html`);
 // Entrées d'une collection lues dans les sources : nom du fichier (slug), données, et adresse de la page tirée du Nom
-const lireCollection = (dossier: string, ext: '.md' | '.yml') =>
-  Promise.all(
+// (même règle que le site pour deux Noms de même adresse)
+const lireCollection = async (dossier: string, ext: '.md' | '.yml') => {
+  const liste = await Promise.all(
     readdirSync(`${racine}src/content/${dossier}`).filter((f) => f.endsWith(ext)).map(async (f) => {
       const texte = await Bun.file(`${racine}src/content/${dossier}/${f}`).text();
       const slug = f.slice(0, -ext.length);
       const data = Bun.YAML.parse(ext === '.md' ? texte.split('---')[1] : texte) as any;
-      return { slug, data, adresse: adresse({ id: slug, data }) };
+      return { slug, data };
     }),
   );
+  const a = adresses(liste.map((x) => ({ id: x.slug, data: x.data })));
+  return liste.map((x) => ({ ...x, adresse: a.get(x.slug)! }));
+};
 const projets = await lireCollection('projets', '.md');
 const profils = await lireCollection('profils', '.md');
 const tags = await lireCollection('tags', '.yml');

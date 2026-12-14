@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import site from '../data/site.json';
-import { adresse } from './adresse';
+import { adresse } from './adresse-site';
 import { cle, estBandcamp, estFlux, hote, http, idSoundcloud, lireFlux, sortieBandcamp, sortiesBandcamp, texte, trouverFlux, type Brut } from './flux-parse';
 
 export type Publication = {

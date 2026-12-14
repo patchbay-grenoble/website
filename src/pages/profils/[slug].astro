@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { projetsDe } from '../../lib/profils';
 import { resume } from '../../lib/phrases';
-import { adresse, slugifier } from '../../lib/adresse';
+import { slugifier } from '../../lib/adresse';
+import { adresse } from '../../lib/adresse-site';
 
 export async function getStaticPaths() {
   const profils = await getCollection('profils');

@@ -6,7 +6,7 @@ import { publicationsProjet } from '../lib/flux';
 import { artistesDe } from '../lib/profils';
 import { tagsDe } from '../lib/tags';
 import { phrases } from '../lib/phrases';
-import { adresse } from '../lib/adresse';
+import { adresse } from '../lib/adresse-site';
 // phrases={false} : la fenêtre modale s'ouvre depuis le point de la carte, qui montre déjà sa phrase
 interface Props { p: CollectionEntry<'projets'>; niveau?: 2 | 3; phrases?: boolean }
 const { p, niveau = 2, phrases: avecPhrases = true } = Astro.props;

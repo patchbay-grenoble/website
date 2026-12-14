@@ -5,6 +5,6 @@ import { liensExternes } from './src/lib/liens-externes.ts';
 
 export default defineConfig({
   markdown: { processor: satteri({ hastPlugins: [titresVides, liensExternes] }) },
-  // Deux pages à la même adresse (deux projets, profils ou tags de même nom, voir lib/adresse.ts) : erreur, pas une page écrasée en silence
+  // Deux pages à la même adresse : erreur, pas une page écrasée en silence (deux Noms de même adresse sont départagés dans lib/adresse.ts)
   prerenderConflictBehavior: 'error',
 });

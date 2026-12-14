@@ -1,9 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { TYPES_PROFIL } from './lib/types-profil';
-
-// Liens : adresse complète en https, comme exigé par le CMS ; sans https://, « snd.click/x » deviendrait un lien interne
-const https = z.url({ protocol: /^https$/, hostname: z.regexes.domain, error: 'Adresse complète commençant par https://' });
+import { https } from './lib/https';
 
 // Champ facultatif vidé dans le CMS : Sveltia écrit '' au lieu de l'omettre. Lu comme absent, sinon « link: '' » casse
 // le build (pas une adresse https), « dateText: '' » remplace la date par du vide et « tagline: '' » vide la description

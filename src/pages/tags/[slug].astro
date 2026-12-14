@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { projetsDuTag } from '../../lib/tags';
 import { resume } from '../../lib/phrases';
-import { adresse } from '../../lib/adresse';
+import { adresse } from '../../lib/adresse-site';
 
 export async function getStaticPaths() {
   const tags = await getCollection('tags');

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { TYPES_PROFIL } from './lib/types-profil';
+import { https } from './lib/https';
 
 // Une erreur ici casse /admin sans casser le build : Astro ne lit jamais ce fichier.
 const racine = new URL('../', import.meta.url).pathname;
@@ -163,19 +164,46 @@ test('liens : adresse complète en https exigée partout (« snd.click/btqn » s
   const re = new RegExp(champs[0].pattern[0]);
   for (const v of ['snd.click/btqn', 'http://a.fr', 'https://localhost', 'https://a.fr x', ' https://a.fr']) expect(re.test(v), v).toBe(false);
   for (const v of ['https://snd.click/btqn', 'https://www.instagram.com/x?y=1#z', '']) expect(re.test(v), v).toBe(true);
+  // Rien d'accepté par le CMS que le schéma du site refuse (« https://a.bandcamp.com. » passait le CMS et cassait le build)
+  const cas = [
+    'https://foo.bandcamp.com', 'https://foo.bandcamp.com.', 'https://www.instagram.com/p/x/?a=1==&b=2#z', 'https://café.fr',
+    'https://192.168.1.10/x', 'https://example.com:8443/x', 'https://a_b.example.com', 'https://user@example.com',
+    'https://example.c', 'https://-a.example.com', 'https://a-.example.com', 'https://xn--caf-dma.fr', 'https://youtu.be/abc',
+  ];
+  for (const v of cas) if (re.test(v)) expect(https.safeParse(v).success, v).toBe(true);
+  for (const v of ['https://foo.bandcamp.com.', 'https://192.168.1.10/x', 'https://a_b.example.com', 'https://example.c']) expect(re.test(v), v).toBe(false);
+  for (const v of ['https://foo.bandcamp.com', 'https://café.fr', 'https://example.com:8443/x']) expect(re.test(v), v).toBe(true);
 });
 
-test('liens dans le markdown : https://, mailto:, #ancre ou /page exigés (« [Pentachrome Wave](pentachromewave.com) » a cassé la CI)', () => {
+test('liens dans le markdown : https://, mailto: ou section de l’accueil (/#agenda) ; « [Pentachrome Wave](pentachromewave.com) », « #agendaa » ou « /nulle-part/ » cassent la CI', () => {
   const champs = config.collections
     .flatMap((c: any) => [...(c.fields ?? []), ...(c.files ?? []).flatMap((f: any) => f.fields)])
     .filter((f: any) => f.widget === 'markdown');
   expect(champs.length).toBe(5);
+  const details = config.collections.find((c: any) => c.name === 'reglages').files.find((f: any) => f.name === 'collectif-details').fields[0];
   // 60 mots : dans les bornes des présentations (50 à 250)
   const texte = (lien: string) => `${Array.from({ length: 60 }, (_, i) => `mot${i}`).join(' ')} [lien](${lien}) fin`;
   for (const c of champs) {
     const re = new RegExp(c.pattern?.[0]);
-    for (const v of ['pentachromewave.com', 'www.a.fr', 'http://a.fr', '<a.fr>']) expect(re.test(texte(v)), `${c.label} ${v}`).toBe(false);
-    for (const v of ['https://a.fr', '<https://a.fr/a b>', 'mailto:a@b.fr', '#agenda', '/profils/']) expect(re.test(texte(v)), `${c.label} ${v}`).toBe(true);
+    for (const v of ['pentachromewave.com', 'www.a.fr', 'http://a.fr', '<a.fr>', '#agenda', '/#agendaa', '/profils/', '/nulle-part/']) {
+      expect(re.test(texte(v)), `${c.label} ${v}`).toBe(false);
+    }
+    for (const v of ['https://a.fr', '<https://a.fr/a b>', 'mailto:a@b.fr', '/#agenda', '/#contact', '/#carte "La carte"']) {
+      expect(re.test(texte(v)), `${c.label} ${v}`).toBe(true);
+    }
+    // Titres : leur id se répète d'un texte à l'autre sur l'accueil (html-validate) ; « En savoir plus » en garde,
+    // sauf le nom d'une section de la page. Un hashtag en début de ligne n'est pas un titre
+    const titre = (t: string) => `${texte('https://a.fr')}\n\n${t}\n\nsuite`;
+    expect(re.test(titre('#techno en live')), `${c.label} hashtag`).toBe(true);
+    expect(re.test(titre('### Agenda')), `${c.label} ### Agenda`).toBe(false);
+    expect(re.test(titre('### Programme')), `${c.label} ### Programme`).toBe(c === details);
+  }
+});
+
+test('noms uniques dans le CMS (projets, profils, tags) : deux entrées de même Nom auraient la même adresse', () => {
+  for (const n of ['projets', 'profils', 'tags']) {
+    const c = config.collections.find((x: any) => x.name === n);
+    expect(c.fields.find((f: any) => f.name === 'title').unique, n).toBe(true);
   }
 });
 

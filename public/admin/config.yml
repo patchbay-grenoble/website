@@ -21,14 +21,15 @@ collections:
     folder: src/content/projets
     create: true
     fields:
-      - { label: Nom, name: title, widget: string }
+      - { label: Nom, name: title, widget: string, unique: true }
       - label: Présentation
         name: body
         widget: markdown
         hint: "De 50 à 250 mots. Gras, italique, liens et listes uniquement, pour que toutes les fiches se ressemblent."
-        # Nombre de mots approché : un tiret de liste compte comme un mot. Un seul pattern par champ, d'où le contrôle
-        # des liens en tête (même règle que *liens) : sans https://, un lien devient une adresse interne et casse la CI
-        pattern: ['^(?![\s\S]*\]\((?!<?(?:https://|mailto:|#|/)))\s*(?:\S+\s+){49,249}\S+\s*$', "Entre 50 et 250 mots, liens complets commençant par https://"]
+        # Nombre de mots approché : un tiret de liste compte comme un mot. Un seul pattern par champ, d'où les contrôles
+        # en tête (mêmes règles que *textes) : liens en https:// ou vers une section de l'accueil, sinon le contrôle des
+        # liens de la CI échoue ; pas de titre, dont l'id se répète d'une fiche à l'autre sur l'accueil (html-validate)
+        pattern: &presentation ['^(?![\s\S]*\]\((?!<?(?:https://|mailto:|/#(?:carte|agenda|flux|collectif|contact)[)\s>])))(?![\s\S]*(?:^|\n) {0,3}#{1,6}(?:[ \t]|\n|$))\s*(?:\S+\s+){49,249}\S+\s*$', "Entre 50 et 250 mots, sans titre ; liens complets en https:// ou vers une section (/#agenda, /#carte, /#flux, /#collectif, /#contact)"]
         buttons: [bold, italic, link, bulleted-list, numbered-list]
         editor_components: []
         modes: [rich_text]
@@ -55,8 +56,9 @@ collections:
         fields:
           - { label: Nom, name: label, widget: string }
           # Adresse complète en https (vide accepté pour les champs facultatifs) : sans https://, le lien devient une
-          # adresse interne du site et casse le contrôle des liens en CI. Ancre réutilisée par les autres liens (*https)
-          - { label: URL, name: url, widget: string, pattern: &https ['^(?:https://[^\s/?#]+\.[^\s/?#]+(?:[/?#]\S*)?)?$', "Adresse complète commençant par https:// (exemple : https://soundcloud.com/nom)"] }
+          # adresse interne du site et casse le contrôle des liens en CI. Nom de domaine vérifié comme le schéma du site
+          # (src/lib/https.ts) : pas de point final, d'adresse IP ni de _. Ancre réutilisée par les autres liens (*https)
+          - { label: URL, name: url, widget: string, pattern: &https ['^(?:https://(?:[^\s/?#@]+@)?(?:[a-zA-Z0-9\u00a1-\uffff](?:[a-zA-Z0-9\u00a1-\uffff-]*[a-zA-Z0-9\u00a1-\uffff])?\.)+[a-zA-Z]{2,63}(?::\d{1,5})?(?:[/?#]\S*)?)?$', "Adresse complète commençant par https:// (exemple : https://soundcloud.com/nom)"] }
       - label: Flux
         name: flux
         widget: list
@@ -71,16 +73,15 @@ collections:
     folder: src/content/profils
     create: true
     fields:
-      - { label: Nom, name: title, widget: string }
+      - { label: Nom, name: title, widget: string, unique: true }
       - { label: Types, name: types, widget: select, multiple: true, min: 1, options: [Artiste, Ingé son, Photographe, Vidéaste, Graphiste, Technicien·ne lumière, Autre] }
       - { label: Phrase de présentation, name: tagline, widget: string, required: false, hint: "Affichée à côté du nom dans les listes de profils (pages des types). La page du profil montre la Présentation." }
       - label: Présentation
         name: body
         widget: markdown
         hint: "De 50 à 250 mots. Gras, italique, liens et listes uniquement, pour que toutes les fiches se ressemblent."
-        # Nombre de mots approché : un tiret de liste compte comme un mot. Un seul pattern par champ, d'où le contrôle
-        # des liens en tête (même règle que *liens) : sans https://, un lien devient une adresse interne et casse la CI
-        pattern: ['^(?![\s\S]*\]\((?!<?(?:https://|mailto:|#|/)))\s*(?:\S+\s+){49,249}\S+\s*$', "Entre 50 et 250 mots, liens complets commençant par https://"]
+        # Mêmes règles que la présentation des projets
+        pattern: *presentation
         buttons: [bold, italic, link, bulleted-list, numbered-list]
         editor_components: []
         modes: [rich_text]
@@ -99,7 +100,7 @@ collections:
     format: yml
     create: true
     fields:
-      - { label: Nom, name: title, widget: string }
+      - { label: Nom, name: title, widget: string, unique: true }
 
   - name: evenements
     label: Agenda
@@ -113,8 +114,10 @@ collections:
       - { label: Lieu, name: lieu, widget: string, required: false }
       - { label: Statut, name: statut, widget: select, options: [Confirmé, À confirmer], default: À confirmer }
       - { label: Lien, name: link, widget: string, required: false, pattern: *https }
-      # Liens du markdown : https://, mailto:, #ancre ou /page. Ancre réutilisée par les textes du collectif (*liens)
-      - { label: Description, name: body, widget: markdown, required: false, pattern: &liens ['^(?![\s\S]*\]\((?!<?(?:https://|mailto:|#|/)))', "Liens complets commençant par https:// (exemple : https://soundcloud.com/nom)"] }
+      # Liens : https://, mailto: ou section de l'accueil (/#agenda) ; une autre page du site peut disparaître (renommage),
+      # le contrôle des liens de la CI échouerait. Sans titre : son id se répète d'un texte à l'autre sur l'accueil.
+      # Ancre réutilisée par le texte du collectif (*textes)
+      - { label: Description, name: body, widget: markdown, required: false, pattern: &textes ['^(?![\s\S]*\]\((?!<?(?:https://|mailto:|/#(?:carte|agenda|flux|collectif|contact)[)\s>])))(?![\s\S]*(?:^|\n) {0,3}#{1,6}(?:[ \t]|\n|$))', "Sans titre ; liens complets en https:// ou vers une section (/#agenda, /#carte, /#flux, /#collectif, /#contact)"], buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
 
   - name: reglages
     label: Réglages
@@ -124,12 +127,12 @@ collections:
         label: "Le collectif : accueil"
         file: src/data/collectif.md
         fields:
-          - { label: Texte, name: body, widget: markdown, hint: "Affiché en bas de l’accueil, au-dessus des boutons « En savoir plus » et « Écrire au collectif ». Lien vers une section : #agenda, #carte, #flux.", pattern: *liens, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
+          - { label: Texte, name: body, widget: markdown, hint: "Affiché en bas de l’accueil, au-dessus des boutons « En savoir plus » et « Écrire au collectif ». Lien vers une section : /#agenda, /#carte, /#flux, /#collectif, /#contact.", pattern: *textes, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
       - name: collectif-details
         label: "Le collectif : En savoir plus"
         file: src/data/collectif-details.md
         fields:
-          - { label: Texte, name: body, widget: markdown, hint: "Affiché dans la fenêtre ouverte par le bouton « En savoir plus ».", pattern: *liens, buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
+          - { label: Texte, name: body, widget: markdown, hint: "Affiché dans la fenêtre ouverte par le bouton « En savoir plus ». Titres permis, sauf les noms des sections de la page.", pattern: ['^(?![\s\S]*\]\((?!<?(?:https://|mailto:|/#(?:carte|agenda|flux|collectif|contact)[)\s>])))(?![\s\S]*(?:^|\n) {0,3}#{1,6}[ \t]+(?:[Cc]arte|[Aa]genda|[Ff]lux|[Cc]ollectif|[Cc]ontact)[ \t]*(?:\n|$))', "Liens complets en https:// ou vers une section (/#agenda, /#carte, /#flux, /#collectif, /#contact) ; pas de titre Agenda, Carte, Flux, Collectif ou Contact, déjà pris par la page"], buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
       - name: site
         label: Coordonnées
         file: src/data/site.json

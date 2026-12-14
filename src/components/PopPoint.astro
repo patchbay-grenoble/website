@@ -1,7 +1,7 @@
 ---
 // Fiche d'un point de la carte, ouverte au clic (Popover API) : la même en vue 2D et en vue 3D
 import type { CollectionEntry } from 'astro:content';
-import { adresse } from '../lib/adresse';
+import { adresse } from '../lib/adresse-site';
 interface Props { id: string; p: CollectionEntry<'projets'>; label?: string; tagline?: string }
 const { id, p, label, tagline } = Astro.props;
 ---
