@@ -26,8 +26,9 @@ collections:
         name: body
         widget: markdown
         hint: "De 50 à 250 mots. Gras, italique, liens et listes uniquement, pour que toutes les fiches se ressemblent."
-        # Nombre de mots approché : un tiret de liste compte comme un mot
-        pattern: ['^\s*(?:\S+\s+){49,249}\S+\s*$', "Entre 50 et 250 mots"]
+        # Nombre de mots approché : un tiret de liste compte comme un mot. Un seul pattern par champ, d'où le contrôle
+        # des liens en tête (même règle que *liens) : sans https://, un lien devient une adresse interne et casse la CI
+        pattern: ['^(?![\s\S]*\]\((?!<?(?:https://|mailto:|#|/)))\s*(?:\S+\s+){49,249}\S+\s*$', "Entre 50 et 250 mots, liens complets commençant par https://"]
         buttons: [bold, italic, link, bulleted-list, numbered-list]
         editor_components: []
         modes: [rich_text]
@@ -77,8 +78,9 @@ collections:
         name: body
         widget: markdown
         hint: "De 50 à 250 mots. Gras, italique, liens et listes uniquement, pour que toutes les fiches se ressemblent."
-        # Nombre de mots approché : un tiret de liste compte comme un mot
-        pattern: ['^\s*(?:\S+\s+){49,249}\S+\s*$', "Entre 50 et 250 mots"]
+        # Nombre de mots approché : un tiret de liste compte comme un mot. Un seul pattern par champ, d'où le contrôle
+        # des liens en tête (même règle que *liens) : sans https://, un lien devient une adresse interne et casse la CI
+        pattern: ['^(?![\s\S]*\]\((?!<?(?:https://|mailto:|#|/)))\s*(?:\S+\s+){49,249}\S+\s*$', "Entre 50 et 250 mots, liens complets commençant par https://"]
         buttons: [bold, italic, link, bulleted-list, numbered-list]
         editor_components: []
         modes: [rich_text]
@@ -111,7 +113,8 @@ collections:
       - { label: Lieu, name: lieu, widget: string, required: false }
       - { label: Statut, name: statut, widget: select, options: [Confirmé, À confirmer], default: À confirmer }
       - { label: Lien, name: link, widget: string, required: false, pattern: *https }
-      - { label: Description, name: body, widget: markdown, required: false }
+      # Liens du markdown : https://, mailto:, #ancre ou /page. Ancre réutilisée par les textes du collectif (*liens)
+      - { label: Description, name: body, widget: markdown, required: false, pattern: &liens ['^(?![\s\S]*\]\((?!<?(?:https://|mailto:|#|/)))', "Liens complets commençant par https:// (exemple : https://soundcloud.com/nom)"] }
 
   - name: reglages
     label: Réglages
@@ -121,12 +124,12 @@ collections:
         label: "Le collectif : accueil"
         file: src/data/collectif.md
         fields:
-          - { label: Texte, name: body, widget: markdown, hint: "Affiché en bas de l’accueil, au-dessus des boutons « En savoir plus » et « Écrire au collectif ». Lien vers une section : #agenda, #carte, #flux.", buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
+          - { label: Texte, name: body, widget: markdown, hint: "Affiché en bas de l’accueil, au-dessus des boutons « En savoir plus » et « Écrire au collectif ». Lien vers une section : #agenda, #carte, #flux.", pattern: *liens, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
       - name: collectif-details
         label: "Le collectif : En savoir plus"
         file: src/data/collectif-details.md
         fields:
-          - { label: Texte, name: body, widget: markdown, hint: "Affiché dans la fenêtre ouverte par le bouton « En savoir plus ».", buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
+          - { label: Texte, name: body, widget: markdown, hint: "Affiché dans la fenêtre ouverte par le bouton « En savoir plus ».", pattern: *liens, buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
       - name: site
         label: Coordonnées
         file: src/data/site.json

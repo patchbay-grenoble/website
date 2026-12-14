@@ -165,6 +165,20 @@ test('liens : adresse complète en https exigée partout (« snd.click/btqn » s
   for (const v of ['https://snd.click/btqn', 'https://www.instagram.com/x?y=1#z', '']) expect(re.test(v), v).toBe(true);
 });
 
+test('liens dans le markdown : https://, mailto:, #ancre ou /page exigés (« [Pentachrome Wave](pentachromewave.com) » a cassé la CI)', () => {
+  const champs = config.collections
+    .flatMap((c: any) => [...(c.fields ?? []), ...(c.files ?? []).flatMap((f: any) => f.fields)])
+    .filter((f: any) => f.widget === 'markdown');
+  expect(champs.length).toBe(5);
+  // 60 mots : dans les bornes des présentations (50 à 250)
+  const texte = (lien: string) => `${Array.from({ length: 60 }, (_, i) => `mot${i}`).join(' ')} [lien](${lien}) fin`;
+  for (const c of champs) {
+    const re = new RegExp(c.pattern?.[0]);
+    for (const v of ['pentachromewave.com', 'www.a.fr', 'http://a.fr', '<a.fr>']) expect(re.test(texte(v)), `${c.label} ${v}`).toBe(false);
+    for (const v of ['https://a.fr', '<https://a.fr/a b>', 'mailto:a@b.fr', '#agenda', '/profils/']) expect(re.test(texte(v)), `${c.label} ${v}`).toBe(true);
+  }
+});
+
 test('agenda : mêmes types dans le CMS et le schéma de contenu, sinon un type choisi dans le CMS fait échouer le build', async () => {
   const schema = await Bun.file(`${racine}src/content.config.ts`).text();
   const types = [...schema.match(/type: z\.enum\(\[([^\]]+)\]/)![1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
