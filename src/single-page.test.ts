@@ -72,6 +72,13 @@ test('fiche projet : phrase de présentation absente de la fenêtre modale (mont
   for (const f of fiches) expect(f).not.toContain('class="chapo');
 });
 
+test("champ vidé dans le CMS ('') lu comme absent : pas de date vide dans l'agenda, description de page présente", async () => {
+  expect(accueil).not.toMatch(/<p class="quand">\s*<\/p>/);
+  for (const { slug, adresse: a } of profils) {
+    expect(await lire(`${dist}/profils/${a}/index.html`), slug).not.toContain('<meta name="description" content="">');
+  }
+});
+
 test('profils : une page par profil listant exactement ses projets ; artistes liés dans les fiches projet', async () => {
   expect(profils.length).toBeGreaterThan(0);
   for (const { slug: id, adresse: a } of profils) {
