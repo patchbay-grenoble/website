@@ -11,6 +11,8 @@ links:
     url: https://www.youtube.com/@pentachromewave
   - label: Bandcamp
     url: https://robusuta.bandcamp.com/
+  - label: Github
+    url: https://github.com/jameslnrd
 ---
 
 James Leonard est un artiste sonore et ingénieur du son grenoblois. 
