@@ -1,5 +1,5 @@
 ---
-title: Robusuta
+title: Robusutā
 positions:
   - label: ''
     tagline: Sound-art immersif et exploratoire à la croisée du dark-ambient, du drone et de l'électroacoustique
