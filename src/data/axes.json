@@ -1,14 +1,14 @@
 {
   "x": {
-    "min": "expérimental",
-    "max": "club"
+    "min": "Mind",
+    "max": "Body"
   },
   "y": {
-    "min": "chill",
-    "max": "énervé"
+    "min": "Warm",
+    "max": "Cold"
   },
   "z": {
-    "min": "bas",
-    "max": "haut"
+    "min": "Organic",
+    "max": "Industrial"
   }
 }
