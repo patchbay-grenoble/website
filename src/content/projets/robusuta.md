@@ -4,8 +4,8 @@ positions:
   - label: ''
     tagline: Sound-art immersif et exploratoire à la croisée du dark-ambient, du drone et de l'électroacoustique
     x: 0
-    'y': 42
-    z: 91
+    'y': 77
+    z: 35
 artistes:
   - james-l
 tags:
