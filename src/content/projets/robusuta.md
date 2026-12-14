@@ -3,7 +3,7 @@ title: Robusutā
 positions:
   - label: ''
     tagline: Sound-art immersif et exploratoire à la croisée du dark-ambient, du drone et de l'électroacoustique
-    x: 9
+    x: 4
     'y': 77
     z: 26
 artistes:
