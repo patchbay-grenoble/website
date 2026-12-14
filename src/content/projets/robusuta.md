@@ -20,7 +20,11 @@ links:
     url: https://www.instagram.com/pentachrome.wave/
   - label: Youtube
     url: https://www.youtube.com/@pentachromewave
-flux: []
+flux:
+  - url: https://www.youtube.com/watch?v=jbhiGUX3zN0
+  - url: https://www.youtube.com/watch?v=W00CUwnqgBY
+  - url: https://www.youtube.com/watch?v=jD2TUZ42jmE
+  - url: https://robusuta.bandcamp.com/album/diminishing-returns
 ---
 
 **Robusutā** est un projet de musique électronique de l’artiste sonore et producteur James Leonard. 
