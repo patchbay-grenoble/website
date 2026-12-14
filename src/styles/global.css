@@ -498,7 +498,9 @@ button.bouton {
   top: 0;
   translate: -0.4rem -50%;
   width: max-content;
-  max-width: 15rem;
+  /* Place restante à droite du point dans la carte (cqw : largeur de .plan) : sur téléphone, un nom long sortait de
+     la carte et élargissait la page (barre de défilement horizontale), même caché */
+  max-width: min(15rem, (100 - var(--px)) * 1cqw - 1.5rem);
   padding: 0.05rem 0.5rem;
   background: var(--rose);
   border: 2px solid var(--texte);
@@ -515,6 +517,7 @@ button.bouton {
 .point.gauche .nom {
   left: auto;
   right: 1.3rem;
+  max-width: min(15rem, var(--px) * 1cqw - 1.5rem);
   translate: 0.4rem -50%;
 }
 
