@@ -3,9 +3,9 @@ title: Robusutā
 positions:
   - label: ''
     tagline: Sound-art immersif et exploratoire à la croisée du dark-ambient, du drone et de l'électroacoustique
-    x: 0
+    x: 9
     'y': 77
-    z: 35
+    z: 26
 artistes:
   - james-l
 tags:
