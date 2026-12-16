@@ -10,6 +10,7 @@ artistes:
   - goupile
 tags:
   - modulaire
+  - electroacoustique-1
 zone: true
 links:
   - label: Instagram
