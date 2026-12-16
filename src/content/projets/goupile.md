@@ -11,7 +11,7 @@ artistes:
 tags:
   - modulaire
   - electroacoustique-1
-zone: true
+zone: false
 links:
   - label: Instagram
     url: https://www.instagram.com/goupile_lou/
