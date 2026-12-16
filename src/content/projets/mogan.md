@@ -8,9 +8,14 @@ positions:
     z: 19
 artistes:
   - mogan
-tags: []
+tags:
+  - house
 zone: false
-links: []
+links:
+  - label: Instagram
+    url: https://www.instagram.com/mogan_is_mogan/
+  - label: Soundcloud
+    url: https://soundcloud.com/mogan_is_mogan
 flux: []
 ---
 
