@@ -4,7 +4,7 @@ positions:
   - label: Techno groovy  rugueuse
     tagline: ''
     x: 96
-    'y': 41
+    'y': 23
     z: 50
 artistes:
   - le-dapan
