@@ -1,20 +1,21 @@
 # Site du collectif Patchbay
 
-https://collectif-patchbay.fr - édition : https://collectif-patchbay.fr/admin/
+Accès: https://collectif-patchbay.fr
+Édition: https://collectif-patchbay.fr/admin/
 
 ## Contribuer
 
-Tout se fait depuis l'administration du site, il faut juste un compte éditeur.
+Tout se fait depuis l'administration du site, il faut juste un compte éditeur
 
 Les comptes sont créés sur demande:
 - Envoyer à un admin le username, le nom et l'email souhaités
-- Le nom et l'email apparaissent comme auteur des modifications dans l'historique public du repo git.
+- Le nom et l'email apparaissent comme auteur des modifications dans l'historique public du repo git
 
 Il y a seulement trois types de contenu:
 - Projets: les projets qui apparaissent sur la cartographie
 - Profils (optionnel): une fiche artiste qui liste plusieurs projets, et qui permet de lier plusieurs artistes à un même projet
 - Agenda: les events futurs et passés
-- Le Flux est listé automatiquement à partir des infos renseignées dans les Projets (pas d'édition manuelle).
+- Le Flux est listé automatiquement à partir des infos renseignées dans les Projets (pas d'édition manuelle)
 
 Pour publier les changements, une fois les contenus édités:
 - "Save" enregistre sans mettre en ligne
