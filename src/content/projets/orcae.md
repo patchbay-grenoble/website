@@ -6,7 +6,9 @@ positions:
     x: 50
     'y': 50
     z: 50
-artistes: []
+artistes:
+  - james-l
+  - olivier-t
 tags:
   - experimental
   - ambient
