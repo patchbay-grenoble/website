@@ -22,8 +22,13 @@ zone: false
 links:
   - label: Linktree
     url: https://linktr.ee/orcaeband
+  - label: Instagram
+    url: https://www.instagram.com/orcaeband/
+  - label: Bandcamp
+    url: https://orcae.bandcamp.com/
 flux:
   - url: https://www.instagram.com/orcaeband/
+  - url: https://orcae.bandcamp.com/
 ---
 
 Duo d'improvisation libre faisant feu de tout bois pourvu qu'il crépite. Carambolage d'ambient, drone, field recording, glitch, noise, radio.
