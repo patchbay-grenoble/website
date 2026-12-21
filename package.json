@@ -12,7 +12,7 @@
     "validate": "html-validate dist"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "0.4.10",
+    "@astrojs/markdown-satteri": "0.5.0",
     "@fontsource/permanent-marker": "^5.0.0",
     "@fontsource/space-mono": "^5.0.0",
     "astro": "7.4.13",
